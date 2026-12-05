@@ -1,5 +1,6 @@
 """Run orchestrator: composes the feature stages and writes the run log."""
 
+import asyncio
 import time
 from datetime import datetime, timezone
 from typing import Optional
@@ -77,7 +78,7 @@ async def execute(run: Run, settings: Settings, provider: Provider, cache: Respo
     run.emit("status", {"status": "running"})
     capped = False
     try:
-        previous = store.log(log.previous_run_id) if log.previous_run_id else None
+        previous = await store.log(log.previous_run_id) if log.previous_run_id else None
         n, seed = log.request.n, log.request.seed
 
         areas = planning_areas(settings)
@@ -110,7 +111,7 @@ async def execute(run: Run, settings: Settings, provider: Provider, cache: Respo
 
         with StageTimer(run, "sample") as st:
             st.note = note
-            crowd = sample_crowd(settings, n_draw, seed, [r.persona_uuid for r in previous.residents] if previous else None, log.brief.reach.planning_areas)
+            crowd = await asyncio.to_thread(sample_crowd, settings, n_draw, seed, [r.persona_uuid for r in previous.residents] if previous else None, log.brief.reach.planning_areas)
             log.residents = build_entries(crowd, log.brief, seed, previous.residents if previous else None, with_cards=False)
             run.emit("crowd", {"residents": [r.model_dump(mode="json", exclude={"card"}) for r in log.residents]})
 
@@ -191,5 +192,5 @@ async def execute(run: Run, settings: Settings, provider: Provider, cache: Respo
         log.totals.prompt_tokens = sum(i.prompt_tokens for i in s)
         log.totals.completion_tokens = sum(i.completion_tokens for i in s)
         log.finished_at = now()
-        store.persist(log)
+        await store.persist(log)
         run.emit("done", {"status": log.status, "totals": log.totals.model_dump(mode="json")})

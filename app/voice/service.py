@@ -1,4 +1,4 @@
-"""Spoken reactions: generated once per (run, resident), kept on disk when a directory is given, else in memory."""
+"""Spoken reactions: generated once per (run, resident), kept in Firestore, on disk when a directory is given, else in memory."""
 
 import asyncio
 from dataclasses import dataclass
@@ -7,6 +7,7 @@ from typing import Optional
 
 from app.core import logging as telemetry
 from app.core.cost import DailyLedger
+from app.core.firestore import log as store_log
 from app.core.providers import Provider, ProviderError, SpeechResult
 from app.core.retry import wait_seconds
 from app.core.runlog import ResidentEntry
@@ -16,6 +17,8 @@ from .audio import expected_seconds, mp3_seconds
 from .direction import LANGUAGE, SEED, voice_prompt
 
 EXTENSIONS = {"audio/mpeg": "mp3", "audio/wav": "wav"}
+# Firestore caps a document at 1 MiB; a larger clip is written to the bucket and the document points to it.
+MAX_INLINE_AUDIO = 900_000
 
 
 # Clean clips measured 2.4 to 3.6 words a second; a clip that also speaks the 66-word direction drops to 1.0 to 1.7
@@ -49,18 +52,33 @@ class Clip:
 
 
 class VoiceClips:
-    def __init__(self, settings: Settings, provider: Provider, ledger: DailyLedger):
+    def __init__(self, settings: Settings, provider: Provider, ledger: DailyLedger, db=None):
+        """With `db`, clips live in the Firestore collection `voice`; a clip too large for a document goes to the
+        run log directory (the Cloud Storage bucket) and the document keeps its path."""
         self.settings = settings
+        self.col = db.collection("voice") if db is not None else None
         self.provider = provider
         self.ledger = ledger
         self.dir = settings.run_log_dir / "voices" if settings.run_log_dir else None
         self.mem: dict[str, Clip] = {}
         self.pending: dict[str, asyncio.Task] = {}
 
-    def cached(self, run_id: str, resident_id: str) -> Optional[Clip]:
+    async def cached(self, run_id: str, resident_id: str) -> Optional[Clip]:
         key = f"{run_id}_{resident_id}"
         if key in self.mem:
             return self.mem[key]
+        if self.col is not None:
+            try:
+                snap = await self.col.document(key).get()
+                if snap.exists:
+                    doc = snap.to_dict()
+                    if doc.get("audio") is not None:
+                        return Clip(doc["audio"], doc["mime_type"])
+                    if doc.get("path") and Path(doc["path"]).exists():
+                        return Clip(Path(doc["path"]).read_bytes(), doc["mime_type"])
+            except Exception as e:
+                store_log.warning("voice read failed for %s: %s", key, e)
+            return None
         if self.dir:
             for mime, ext in EXTENSIONS.items():
                 path = self.dir / f"{key}.{ext}"
@@ -71,7 +89,7 @@ class VoiceClips:
     async def clip(self, run_id: str, resident: ResidentEntry) -> Clip:
         """The resident's spoken reaction; concurrent requests for one clip share one model call."""
         key = f"{run_id}_{resident.id}"
-        hit = self.cached(run_id, resident.id)
+        hit = await self.cached(run_id, resident.id)
         if hit:
             return hit
         task = self.pending.get(key)
@@ -96,7 +114,7 @@ class VoiceClips:
             with telemetry.span("speech clip too long, retrying with the style form", key=key, seconds=round(seconds, 1), limit=round(limit, 1)):
                 res = await self._speak(vp.transcript, vp.voice, style=vp.direction)
         clip = Clip(res.audio, res.mime_type)
-        self._store(key, clip)
+        await self._store(key, clip)
         return clip
 
     async def _speak(self, text: str, voice: str, style: Optional[str] = None) -> SpeechResult:
@@ -117,11 +135,27 @@ class VoiceClips:
             return res
         raise SpeechError(last)
 
-    def _store(self, key: str, clip: Clip) -> None:
+    def _write_file(self, key: str, clip: Clip) -> Path:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        final = self.dir / f"{key}.{EXTENSIONS.get(clip.mime_type, 'mp3')}"
+        tmp = final.with_suffix(".tmp")
+        tmp.write_bytes(clip.audio)
+        tmp.replace(final)
+        return final
+
+    async def _store(self, key: str, clip: Clip) -> None:
         self.mem[key] = clip
-        if self.dir:
-            self.dir.mkdir(parents=True, exist_ok=True)
-            final = self.dir / f"{key}.{EXTENSIONS.get(clip.mime_type, 'mp3')}"
-            tmp = final.with_suffix(".tmp")
-            tmp.write_bytes(clip.audio)
-            tmp.replace(final)
+        if self.col is None:
+            if self.dir:
+                self._write_file(key, clip)
+            return
+        try:
+            if len(clip.audio) <= MAX_INLINE_AUDIO:
+                await self.col.document(key).set({"mime_type": clip.mime_type, "audio": clip.audio})
+            elif self.dir:
+                path = self._write_file(key, clip)
+                await self.col.document(key).set({"mime_type": clip.mime_type, "path": str(path)})
+            else:
+                store_log.warning("voice clip %s is %d bytes and there is no directory for it; kept in memory only", key, len(clip.audio))
+        except Exception as e:
+            store_log.warning("voice write failed for %s: %s", key, e)

@@ -2,7 +2,7 @@
 
 One JSON document per run: `GET /runs/{id}`. It is the contract with the renderer. The renderer needs nothing else and never sees the persona dataset. The JSON Schema is `app/schemas/run_log.schema.json`, generated from the Pydantic models in `app/core/runlog.py` with `uv run python -m app.core.runlog`. Sample logs are in `web/app/samples/`.
 
-Every field listed is always present; a field that can have no value is `null` (it is `required` in the schema and nullable). Other routes: `GET /runs` lists stored runs, newest first, as `[{id, kind, created_at, status, n, title, previous_run_id}]` (`title` is the brief's title, null until the brief exists), so a page can offer earlier runs; `GET /runs/{id}/compare` returns `compare` alone.
+Every field listed is always present; a field that can have no value is `null` (it is `required` in the schema and nullable). Other routes: `GET /runs` lists stored runs, newest first, as `[{id, kind, created_at, status, n, title, previous_run_id}]` (`title` is the brief's title, null until the brief exists), so a page can offer earlier runs; `GET /runs/{id}/compare` returns `compare` alone. Stored runs live in Firestore (`runs/{id}` plus resident chunks in `runs/{id}/residents`) with `STORE_BACKEND=firestore`, else as `<RUN_LOG_DIR>/<id>.json`; `GET /runs/{id}` returns the same document either way (see Storage in the README).
 
 Everything below is also available incrementally over `GET /runs/{id}/events` (see "Events").
 

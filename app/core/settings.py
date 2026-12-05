@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     census_path: Path = ROOT / "sim/data/census2020_area_dwelling.json"
     run_log_dir: Optional[Path] = None
     cache_dir: Optional[Path] = None
+    # Where the response cache, run documents, ledger, voice clips and personas live: local files or Firestore.
+    store_backend: Literal["files", "firestore"] = "files"
+    firestore_project: str = ""
+    firestore_database: str = "(default)"
     max_text_chars: int = 8000
     max_image_bytes: int = 5_000_000
     model_prices: dict[str, tuple[float, float]] = Field(default_factory=lambda: dict(DEFAULT_PRICES))

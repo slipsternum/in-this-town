@@ -1,10 +1,14 @@
 """Per-run cost tracking."""
 
+import asyncio
 import json
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+
+log = logging.getLogger("store")
 
 
 class CostCapReached(Exception):
@@ -44,6 +48,49 @@ class DailyLedger:
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text(json.dumps({"day": self.day.isoformat(), "spent": self._spent}))
             tmp.replace(self.path)
+
+    async def refresh(self) -> None:
+        """Bring `spent` up to date with other instances; a no-op for the file ledger."""
+
+
+class FirestoreLedger(DailyLedger):
+    """Spend per UTC day in the Firestore collection `ledger`, one document per day.
+
+    Each cost is added with an atomic Increment, so concurrent runs and instances never lose an update.
+    `spent` is this instance's view, brought up to date by `refresh` before each cap check."""
+
+    def __init__(self, db) -> None:
+        self.col = db.collection("ledger")
+        self.pending: set[asyncio.Task] = set()
+        super().__init__(None)
+
+    async def refresh(self) -> None:
+        day = datetime.now(timezone.utc).date()
+        try:
+            snap = await self.col.document(day.isoformat()).get()
+            server = float(snap.get("spent")) if snap.exists else 0.0
+        except Exception as e:
+            log.warning("ledger read failed: %s", e)
+            return
+        if day != self.day:
+            self.day, self._spent = day, 0.0
+        self._spent = max(self._spent, server)
+
+    def add(self, cost: float) -> None:
+        self._spent = self.spent + cost
+        if cost <= 0:
+            return
+        from google.cloud import firestore
+
+        async def write(day: str) -> None:
+            try:
+                await self.col.document(day).set({"day": day, "spent": firestore.Increment(cost)}, merge=True)
+            except Exception as e:
+                log.warning("ledger write of %.6f failed: %s", cost, e)
+
+        task = asyncio.get_running_loop().create_task(write(self.day.isoformat()))
+        self.pending.add(task)
+        task.add_done_callback(self.pending.discard)
 
 
 class Budget:

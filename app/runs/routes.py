@@ -11,8 +11,9 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
-from app.core.cost import CostCapReached, DailyLedger
-from app.core.llm import LLMError, ResponseCache
+from app.core.cost import CostCapReached, DailyLedger, FirestoreLedger
+from app.core.firestore import client
+from app.core.llm import FirestoreResponseCache, LLMError, ResponseCache
 from app.core.providers import Provider
 from app.core.runlog import STAGES, ReachScope, RunConfig, RunLog, RunRequest, SenderStake, StageInfo
 from app.core.settings import Settings
@@ -25,7 +26,7 @@ from app.voice import SpeechError, VoiceClips
 from .audience import preview
 from .orchestrator import execute, now
 from .replay import replay
-from .store import Run, RunStore
+from .store import FirestoreRunStore, Run, RunStore
 
 MAGIC = {b"\x89PNG": "image/png", b"\xff\xd8\xff": "image/jpeg", b"RIFF": "image/webp"}
 
@@ -36,10 +37,11 @@ def sniff_image(data: bytes) -> Optional[str]:
 
 def build_router(settings: Settings, provider: Provider) -> APIRouter:
     router = APIRouter()
-    store = RunStore(settings.run_log_dir)
-    cache = ResponseCache(settings.cache_dir)
-    ledger = DailyLedger(settings.run_log_dir / "ledger.json" if settings.run_log_dir else None)
-    voices = VoiceClips(settings, provider, ledger)
+    db = client(settings) if settings.store_backend == "firestore" else None
+    cache = FirestoreResponseCache(db) if db else ResponseCache(settings.cache_dir)
+    store = FirestoreRunStore(db) if db else RunStore(settings.run_log_dir)
+    ledger = FirestoreLedger(db) if db else DailyLedger(settings.run_log_dir / "ledger.json" if settings.run_log_dir else None)
+    voices = VoiceClips(settings, provider, ledger, db)
     allowed_areas = planning_areas(settings)
 
     async def read_input(request: Request) -> dict:
@@ -144,6 +146,7 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
 
     @router.post("/audience")
     async def audience(request: Request):
+        await ledger.refresh()
         if ledger.spent >= settings.daily_cost_cap_usd:
             raise HTTPException(429, f"the daily spend limit of ${settings.daily_cost_cap_usd:.2f} has been reached; try again tomorrow (UTC)")
         body = await read_input(request)
@@ -163,6 +166,7 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
 
     @router.post("/runs", status_code=202)
     async def create_run(request: Request):
+        await ledger.refresh()
         if ledger.spent >= settings.daily_cost_cap_usd:
             raise HTTPException(429, f"the daily spend limit of ${settings.daily_cost_cap_usd:.2f} has been reached; try again tomorrow (UTC)")
         if sum(not r.finished for r in store.runs.values()) >= settings.max_concurrent_runs:
@@ -182,7 +186,7 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
             raise HTTPException(422, "a rerun reuses the previous run's areas and stakes; omit them")
         previous = None
         if prev_id:
-            previous = store.log(prev_id)
+            previous = await store.log(prev_id)
             if previous is None:
                 raise HTTPException(404, "previous_run_id not found")
             if previous.status not in ("completed", "stopped_cost_cap"):
@@ -216,23 +220,23 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
         run.task = asyncio.create_task(execute(run, settings, provider, cache, store, ledger))
         return {"run_id": log.run_id, "status": log.status, "events_url": f"/runs/{log.run_id}/events", "run_url": f"/runs/{log.run_id}"}
 
-    def find(run_id: str) -> RunLog:
-        log = store.log(run_id)
+    async def find(run_id: str) -> RunLog:
+        log = await store.log(run_id)
         if log is None:
             raise HTTPException(404, "run not found")
         return log
 
     @router.get("/runs")
     async def list_runs():
-        return JSONResponse(store.summaries())
+        return JSONResponse(await store.summaries())
 
     @router.get("/runs/{run_id}")
     async def get_run(run_id: str):
-        return JSONResponse(find(run_id).model_dump(mode="json"))
+        return JSONResponse((await find(run_id)).model_dump(mode="json"))
 
     @router.get("/runs/{run_id}/compare")
     async def get_compare(run_id: str):
-        log = find(run_id)
+        log = await find(run_id)
         if log.kind != "rerun":
             raise HTTPException(404, "this run is not a rerun")
         if log.compare is None:
@@ -243,7 +247,7 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
     async def get_events(run_id: str, request: Request):
         run = store.get(run_id)
         if run is None:
-            run = replay(find(run_id))
+            run = replay(await find(run_id))
 
         async def stream():
             try:
@@ -271,7 +275,7 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
 
     @router.get("/runs/{run_id}/residents/{resident_id}/voice")
     async def get_voice(run_id: str, resident_id: str):
-        log = store.log(run_id)
+        log = await store.log(run_id)
         if log is None:
             return voice_error(404, "run_not_found", "run not found")
         resident = next((r for r in log.residents if r.id == resident_id), None)
@@ -279,8 +283,9 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
             return voice_error(404, "resident_not_found", "resident not found")
         if not resident.reaction:
             return voice_error(409, "no_reaction", "this resident has no reaction yet")
-        clip = voices.cached(run_id, resident_id)
+        clip = await voices.cached(run_id, resident_id)
         if clip is None:
+            await ledger.refresh()
             if ledger.spent >= settings.daily_cost_cap_usd:
                 return voice_error(429, "daily_cap", f"the daily spend limit of ${settings.daily_cost_cap_usd:.2f} has been reached; try again tomorrow (UTC)")
             try:

@@ -8,7 +8,8 @@ from app.core.llm import LLMClient, ResponseCache
 from app.core.providers import Provider
 from app.core.runlog import Brief
 from app.core.settings import Settings
-from app.crowd import planning_areas, sample_crowd, sample_plan
+from app.crowd import planning_areas, sample_plan
+from app.crowd.service import area_draw
 from app.ingest import finalise, ingest
 
 from .orchestrator import strong_call
@@ -51,8 +52,7 @@ def reason_for(brief: Brief) -> str:
 
 def area_counts(settings: Settings, n: int, seed: int, areas: list[str]) -> list[dict]:
     """Residents per planning area for the draw a run makes, largest first."""
-    crowd = sample_crowd(settings, n, seed, None, areas)
-    counts = Counter((c["row"]["planning_area"], c["row"]["region"]) for c in crowd)
+    counts = Counter((r["planning_area"], r["region"]) for r in area_draw(settings, n, seed, areas))
     rows = [{"planning_area": a, "region": r, "residents": k} for (a, r), k in counts.items()]
     return sorted(rows, key=lambda x: (-x["residents"], x["planning_area"]))
 

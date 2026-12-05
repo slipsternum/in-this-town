@@ -7,21 +7,36 @@ from app.core.runlog import Brief, Build, Circumstances, Clothing, ResidentEntry
 from app.core.settings import Settings
 from sim import generic
 from sim.appearance import build_for, clothing_for
-from sim.crowd import area_count, build_crowd, crowd_from_uuids, planning_areas as _planning_areas, stake_draw
+import polars as pl
+
+from sim import persona_store
+from sim.crowd import attach, build_crowd, crowd_from_uuids, draw, pool, stake_draw
 
 STATEMENT_CAP = 240
 
 
+def strata(settings: Settings) -> pl.DataFrame:
+    """Every persona's uuid and strata columns: the parquet with the files backend, the Firestore index otherwise."""
+    if settings.store_backend == "firestore":
+        return persona_store.strata_index(settings.firestore_project or None, settings.firestore_database)
+    return pool(settings.persona_sample_path)
+
+
 def planning_areas(settings: Settings) -> list[str]:
     """The planning areas present in the persona sample, which are the only areas a run can be about."""
-    return _planning_areas(settings.persona_sample_path)
+    return sorted(strata(settings)["planning_area"].unique().to_list())
+
+
+def area_draw(settings: Settings, n: int, seed: int, areas: Optional[list[str]] = None) -> list[dict]:
+    """The uuid, planning area and region of each resident a run would draw, without fetching full personas."""
+    return list(draw(strata(settings), n, seed, areas).select("uuid", "planning_area", "region").iter_rows(named=True))
 
 
 def sample_plan(settings: Settings, n: int, areas: list[str]) -> tuple[int, Optional[str]]:
     """The crowd size to draw and a note when the areas hold fewer than twice the residents asked for."""
     if not areas:
         return n, None
-    available = area_count(settings.persona_sample_path, areas)
+    available = strata(settings).filter(pl.col("planning_area").is_in(areas)).height
     if available >= 2 * n:
         return n, None
     n_eff = min(n, available)
@@ -32,7 +47,13 @@ def sample_plan(settings: Settings, n: int, areas: list[str]) -> tuple[int, Opti
 
 
 def sample_crowd(settings: Settings, n: int, seed: int, previous_uuids: Optional[list[str]] = None, areas: Optional[list[str]] = None) -> list[dict]:
-    """New seeded crowd (within the areas, if any), or the exact residents of a previous run."""
+    """New seeded crowd (within the areas, if any), or the exact residents of a previous run.
+
+    With Firestore the draw runs on the strata index and only the drawn residents' documents are fetched."""
+    if settings.store_backend == "firestore":
+        uuids = previous_uuids or [r["uuid"] for r in area_draw(settings, n, seed, areas)]
+        rows = persona_store.fetch(settings.firestore_project or None, settings.firestore_database, uuids)
+        return attach(rows, seed, settings.census_path)
     if previous_uuids:
         return crowd_from_uuids(settings.persona_sample_path, settings.census_path, previous_uuids, seed)
     return build_crowd(settings.persona_sample_path, settings.census_path, n, seed, areas)

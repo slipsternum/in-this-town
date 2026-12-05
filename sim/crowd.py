@@ -26,29 +26,23 @@ def resident_id(uuid: str) -> str:
     return f"r_{uuid[:10]}"
 
 
-def _attach(rows: list[dict], seed: int, census: Path) -> list[dict]:
+def attach(rows: list[dict], seed: int, census: Path) -> list[dict]:
     mix = dwelling_mix(census)
     return [{"row": r, "attrs": draw_attributes(r, mix, seed), "id": resident_id(r["uuid"]), "band": age_band(r["age"])} for r in rows]
 
 
-def planning_areas(personas: Path) -> list[str]:
-    return sorted(pool(personas)["planning_area"].unique().to_list())
+def draw(df: pl.DataFrame, n: int, seed: int, areas: Optional[list[str]] = None) -> pl.DataFrame:
+    """Proportional quota sample over region x age band x sex (age band x sex within the given planning areas).
 
-
-def area_count(personas: Path, areas: list[str]) -> int:
-    return pool(personas).filter(pl.col("planning_area").is_in(areas)).height
+    Only the uuid and strata columns matter, so a frame of just those columns gives the same draw as the full one.
+    The same (n, seed, areas) gives the same residents in the same order."""
+    if areas:
+        return quota_sample(df.filter(pl.col("planning_area").is_in(areas)), n, seed, AREA_STRATA)
+    return quota_sample(df, n, seed)
 
 
 def build_crowd(personas: Path, census: Path, n: int, seed: int, areas: Optional[list[str]] = None) -> list[dict]:
-    """Proportional quota sample over region x age band x sex (age band x sex within the given planning areas).
-
-    The same (n, seed, areas) gives the same residents in the same order."""
-    df = pool(personas)
-    if areas:
-        sample = quota_sample(df.filter(pl.col("planning_area").is_in(areas)), n, seed, AREA_STRATA)
-    else:
-        sample = quota_sample(df, n, seed)
-    return _attach(list(sample.iter_rows(named=True)), seed, census)
+    return attach(list(draw(pool(personas), n, seed, areas).iter_rows(named=True)), seed, census)
 
 
 def stake_draw(uuid: str, stake_id: str, seed: int) -> float:
@@ -63,4 +57,4 @@ def crowd_from_uuids(personas: Path, census: Path, uuids: list[str], seed: int) 
     missing = [u for u in uuids if u not in by_id]
     if missing:
         raise ValueError(f"{len(missing)} residents of the previous run are not in the persona sample")
-    return _attach([by_id[u] for u in uuids], seed, census)
+    return attach([by_id[u] for u in uuids], seed, census)

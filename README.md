@@ -157,14 +157,17 @@ One settings object (`app/core/settings.py`, pydantic-settings) reads environmen
 | `REACT_CONCURRENCY_MAX` | `96` | Ceiling when adaptive |
 | `REACT_CONCURRENCY_MIN` | `8` | Floor when adaptive |
 | `RUN_COST_CAP_USD` | `1.00` | Hard per-run cap; a run stops cleanly when it is reached (calls in flight can overshoot slightly) |
-| `DAILY_COST_CAP_USD` | `10.0` | Process-wide spend limit per UTC day across all runs; `POST /runs` returns `429` once it is reached. Kept in `<RUN_LOG_DIR>/ledger.json` when `RUN_LOG_DIR` is set, so it survives a restart; in memory otherwise |
+| `DAILY_COST_CAP_USD` | `10.0` | Spend limit per UTC day across all runs; `POST /runs` returns `429` once it is reached. Kept in the Firestore `ledger` collection with `STORE_BACKEND=firestore`, else in `<RUN_LOG_DIR>/ledger.json` when `RUN_LOG_DIR` is set, else in memory |
 | `MAX_CONCURRENT_RUNS` | `3` | Runs in progress at once; `POST /runs` returns `429` above it |
 | `DEFAULT_CROWD_SIZE` | `300` | Used when `n` is omitted (allowed range 20 to 1000) |
 | `DEFAULT_SEED` | `20261205` | Used when `seed` is omitted |
-| `PERSONA_SAMPLE_PATH` | `sim/data/personas_clean_sample.parquet` | Baked persona sample |
+| `STORE_BACKEND` | `files` | `firestore` keeps personas, the response cache, finished runs, the daily ledger and voice clips in Firestore (see Storage); `files` uses the paths below |
+| `FIRESTORE_PROJECT` | empty | Cloud project of the Firestore database; empty uses the runtime's project |
+| `FIRESTORE_DATABASE` | `(default)` | Firestore database id |
+| `PERSONA_SAMPLE_PATH` | `sim/data/personas_clean_sample.parquet` | Baked persona sample (files backend, and the loader's source) |
 | `CENSUS_PATH` | `sim/data/census2020_area_dwelling.json` | Dwelling mix per planning area |
-| `RUN_LOG_DIR` | unset | When set, finished run logs and the daily spend ledger are written there and reloaded after a restart; `GET /runs`, event replay and reruns read from it |
-| `CACHE_DIR` | unset | When set, model responses are cached on disk (always cached in memory) |
+| `RUN_LOG_DIR` | unset | Files backend: finished run logs, voice clips and the daily spend ledger are written there and reloaded after a restart; `GET /runs`, event replay and reruns read from it. Firestore backend: holds only voice clips too large for a Firestore document |
+| `CACHE_DIR` | unset | Files backend: model responses are cached on disk (always cached in memory) |
 | `LLM_RETRIES` | `4` | Retries on rate limits and server errors. The wait is the provider's stated delay when it gives one, else 2, 4, 8... seconds, capped at 60 s, with jitter on top (`app/core/retry.py`) |
 | `LLM_TIMEOUT_S` | `90` | Per-call timeout for `gemini` and `openai_compatible` |
 | `MODEL_PRICES` | built-in table | JSON map of model id to `[input, output]` US$ per 1M tokens, used when a provider reports no cost. The service refuses to start (except with `recorded`) when `RESIDENT_MODEL`, `STRONG_MODEL` or `EMBEDDING_MODEL` has no price |
@@ -219,6 +222,7 @@ Deploy from source (Cloud Build builds the `Dockerfile`):
 
 ```bash
 printf %s "$GEMINI_API_KEY" | gcloud secrets create gemini-api-key --data-file=-    # once
+uv run python -m sim.load_firestore                                                  # once, and whenever the parquet changes
 
 gcloud run deploy in-this-town \
   --source . \
@@ -231,24 +235,40 @@ gcloud run deploy in-this-town \
   --memory 1Gi \
   --add-volume name=logs,type=cloud-storage,bucket=<bucket> \
   --add-volume-mount volume=logs,mount-path=/logs \
-  --set-env-vars LLM_PROVIDER=gemini,RESIDENT_MODEL=gemini-3.5-flash-lite,STRONG_MODEL=gemini-4-hydrogen,EMBEDDING_MODEL=gemini-embedding-2,RUN_COST_CAP_USD=1.00,DAILY_COST_CAP_USD=3,RUN_LOG_DIR=/logs \
+  --set-env-vars STORE_BACKEND=firestore,LLM_PROVIDER=gemini,RESIDENT_MODEL=gemini-3.5-flash-lite,STRONG_MODEL=gemini-4-hydrogen,EMBEDDING_MODEL=gemini-embedding-2,RUN_COST_CAP_USD=1.00,DAILY_COST_CAP_USD=3,RUN_LOG_DIR=/logs \
   --set-secrets GEMINI_API_KEY=gemini-api-key:latest
 ```
 
-The service scales to zero between visits, so nothing lives in the process: run logs, voice clips and the daily spend ledger are files in the Cloud Storage bucket mounted at `/logs` (`RUN_LOG_DIR=/logs`).
-A restarted instance serves stored runs, replays their events, accepts reruns on them and still enforces the daily cap.
-
-Grant the service account `roles/secretmanager.secretAccessor` on the secret. Notes:
+Grant the service account `roles/secretmanager.secretAccessor` on the secret and `roles/datastore.user` on the project. Notes:
 
 - `--no-cpu-throttling` keeps CPU allocated after `POST /runs` returns, so the background run proceeds.
-- `--max-instances 1` is needed because a run in progress lives in the memory of the instance that started it and the daily ledger has one writer; a second instance would not see either. A run is written to `/logs` when it finishes, so a run in progress is lost if the instance is stopped.
-- `--min-instances 0` lets the service scale to zero; the bucket volume must be mounted for runs and the ledger to survive.
-- The service listens on `$PORT` and loads the baked persona sample (about 1 MB) at start; nothing is downloaded.
+- `--max-instances 1` is needed because a run in progress, and its live event stream, lives in the memory of the instance that started it. Finished runs, the cache and the ledger are in Firestore and shared. A run is written when it finishes, so a run in progress is lost if the instance is stopped.
+- `--min-instances 0` lets the service scale to zero; nothing a later visit needs stays in the process.
+- The bucket volume holds only voice clips over 900 KB; it can be left out when none are expected.
+- The service listens on `$PORT`. With `STORE_BACKEND=firestore` it reads one persona index document at start and does not read the parquet; start-up to the first `/health` measured the same as the files backend (about 4.2 s locally, the index read adding about 0.05 s).
 - Health checks use `GET /health`; Cloud Run's front end answers `/healthz` itself.
+
+## Storage
+
+The service runs on Cloud Run and keeps no state in the process beyond runs in progress. With `STORE_BACKEND=firestore` everything else lives in Firestore (Native mode, database `(default)` in `asia-southeast1`):
+
+| Collection | Document id | Contents |
+|---|---|---|
+| `personas` | persona uuid | The 12,000 baked personas, fields as in the parquet; `planning_area` is indexed by default |
+| `persona_index/strata` | one document | uuid, planning area, region, age band and sex of every persona, compressed (about 250 KB). The sampler draws on it (one read per process) and fetches only the drawn residents with `get_all`; the draw is the same residents in the same order as the parquet for the same seed (`uv run python -m sim.check_firestore_draw --n 150 --areas Sengkang`) |
+| `cache` | hash of provider, model and exact input | Model response, zlib-compressed. Read before every model call and written after a miss. An identical prompt gives an identical result, so entries are never invalidated and have no expiry. A value over 1 MB compressed is not cached (logged); a read or write failure counts as a miss and never fails a run |
+| `runs` | run id | Header for listing (id, kind, created_at, status, n, title, previous_run_id, totals, request summary) and the run log without residents, compressed. `GET /runs` lists from here; `GET /runs/{id}`, event replay and reruns assemble the log from the header and its residents |
+| `runs/{id}/residents` | `0000`, `0001`, ... | Residents in chunks of 100, compressed, written in one batch with the header; a 1000-resident log exceeds Firestore's 1 MiB document limit |
+| `ledger` | UTC date | `spent` for the day, added with an atomic `Increment` so concurrent runs and instances never lose an update; read before each daily-cap check |
+| `voice` | `{run}_{resident}` | `mime_type` and the clip as bytes when under 900 KB; otherwise the clip is a file in the bucket (`RUN_LOG_DIR/voices`) and the document holds its `path` |
+
+Cloud Storage (the bucket mounted at `/logs`) holds only oversized voice clips. Example images ship with the page in the image.
+
+With `STORE_BACKEND=files` (the default, and what the tests use) the same data lives in the parquet, `CACHE_DIR` and `RUN_LOG_DIR` as described under Settings. In both backends a finished run is dropped from process memory once it is stored durably.
 
 ## Data
 
-`sim/data/personas_clean_sample.parquet` holds 12,000 personas (about 1 MB; about 680 live in Sengkang) derived from NVIDIA's Nemotron-Personas-Singapore (CC BY 4.0); see `sim/data/ATTRIBUTION.md`. Regenerate with `uv run python -m sim.bake` (needs the full dataset under `data/nemotron-sg/data`, or `--data PATH`, and the plausibility flags, or `--flags PATH`).
+`sim/data/personas_clean_sample.parquet` holds 12,000 personas (about 1 MB; about 680 live in Sengkang) derived from NVIDIA's Nemotron-Personas-Singapore (CC BY 4.0); see `sim/data/ATTRIBUTION.md`. Load it into Firestore with `uv run python -m sim.load_firestore` (batches of 500, then the strata index). Regenerate the parquet with `uv run python -m sim.bake` (needs the full dataset under `data/nemotron-sg/data`, or `--data PATH`, and the plausibility flags, or `--flags PATH`).
 
 Planning-area boundaries for the audience map come from the URA Master Plan 2019 (Singapore Open Data Licence). Example images are credited under "Example announcements".
 

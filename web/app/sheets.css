@@ -80,3 +80,11 @@
   .runs-v2 .run-row:active { transform: none; }
 }
 .method-v2 .method-card .kv dd .help { display: block; }
+
+.ev-v2 .ev-sec { display: grid; gap: 8px; }
+.ev-v2 .ev-sec .plain { font-size: 13px; }
+.ev-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-links a { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--inset); color: var(--text); font-size: 13px; text-decoration: none; transition: background-color 150ms ease-out; }
+.ev-links a:hover { background: #f0f2f5; }
+.ev-caveat .disclaimer { padding: 10px 12px; border-radius: 10px; background: #eef2fb; color: #1e3a8a; font-size: 13px; }
+.ev-v2 .ev-sec .kv { grid-template-columns: 240px 1fr; }

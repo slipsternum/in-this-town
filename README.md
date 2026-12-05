@@ -52,15 +52,14 @@ Everything else is deterministic code with no model call: sampling, each residen
 
 ## How it was checked
 
-- **Against real reactions** (`eval/`, shown under Evidence). Three real announcements were run and compared with stance codes of public comments:
+- **Against real reactions** (`eval/`, shown under Evidence). Public comments on the Sengkang Town Council pickleball notice were gathered from news coverage and social posts; the sources are listed in `eval/cases/pickleball.json`. One coder marked each of the 17 comments support, neutral or oppose and noted its theme; only the counts are kept, no comment text. Commenters choose to comment and the sample is small, so it is not a sample of residents. The same notice was run on 150 synthetic residents of Sengkang and the stance shares were compared. The comparison shows whether the simulation leans the same way, nothing more.
 
-  | Announcement | Real commenters | Simulated, with a stake | Verdict |
-  |---|---|---|---|
-  | Pickleball limits, Sengkang (17 reactions) | 59% support, 18% against | 77% support, 18% against | Agrees in direction |
-  | Escalator trial, City Hall and Raffles Place (30) | 17% support, 63% against | 28% support, 15% against | Disagrees |
-  | Bus and MRT fares up 7.0% (20) | 15% support, 65% against | 13% support, 8% against | Disagrees on stance; support matches |
+  | Announcement | Real commenters (17) | Simulated, with a stake (44) | Simulated, all (150) | Verdict |
+  |---|---|---|---|---|
+  | Pickleball limits, Sengkang | 59% support, 24% neutral, 18% against | 77% support, 5% neutral, 18% against | 24% support, 71% neutral, 5% against | Agrees in direction |
 
-  Commenters choose to comment, the counts are small and one person coded them, so the table is a check on direction, not an accuracy score. The simulation underestimates objection to changes of habit and to price rises as such.
+  Results preview how a message may be read and are checked for direction only. They do not represent the real population and are not a poll or a forecast.
+- **Stake shares.** A stake's share (for example how many residents live beside a court) is an assumption unless the notice or the sender states it. The overall split moves with these shares; the split among residents with a stake is the sturdier figure.
 - **Noise band.** Two runs of the same text differ for about 11% of residents. A rerun's shift is reported as real only when it exceeds that band and its paired interval excludes zero.
 - **Prompt framing** (`experiments/exp04_framing/report.md`). Second-person and third-person resident cards were compared; framing did not change stance, so the simpler card stays.
 - **Tests.** 96 tests replay recorded model responses: the run-log contract, the audience preview, reach and stakes, sampling and reuse of residents on a rerun, the comparison maths, theme grouping and naming, scene direction, voices, the guard that keeps announcement text from acting as instructions, retries, the cost caps and state surviving a restart.
@@ -69,7 +68,7 @@ Everything else is deterministic code with no model call: sampling, each residen
 
 - Synthetic residents answer from a card; no one was surveyed. Ethnicity is not used anywhere.
 - Stake shares (for example how many residents live beside a court) come from the sender, or are the model's labelled assumption.
-- The simulation underestimates opposition to changes of habit and to price rises, as the escalator and fares cases show.
+- On two other announcements coded during the build, an escalator trial and a fare rise, the simulation under-read opposition.
 - A run in progress is lost if the instance stops; the public page has a daily spend cap and no per-visitor limit.
 
 ## Run locally
@@ -153,7 +152,10 @@ One settings object (`app/core/settings.py`, pydantic-settings) reads environmen
 | `STRONG_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used once for ingest or findings when the strong model still fails after its retries; the stage records which model wrote it. Empty disables it |
 | `EMBEDDING_MODEL` | empty | When set, reason themes group embeddings from the provider instead of normalised text vectors (`gemini-embedding-2` works with the API key and through Vertex AI; production sets it) |
 | `TTS_MODEL` | `gemini-3.8-flash-tts` | Model for the voice route; priced at an assumed US$1 per 1M input and US$20 per 1M output tokens (to verify) |
-| `REACT_CONCURRENCY` | `24` | Simultaneous resident calls |
+| `REACT_CONCURRENCY` | unset | A fixed number of simultaneous resident calls. Unset, the limit adapts: it starts at `REACT_CONCURRENCY_START`, halves (not below `REACT_CONCURRENCY_MIN`) on a rate limit, server error or timeout and holds for 2 s, then rises by one per two successful calls up to `REACT_CONCURRENCY_MAX`. Calls in flight are never cancelled; per-call retries are unchanged |
+| `REACT_CONCURRENCY_START` | `64` | Starting in-flight limit when adaptive |
+| `REACT_CONCURRENCY_MAX` | `96` | Ceiling when adaptive |
+| `REACT_CONCURRENCY_MIN` | `8` | Floor when adaptive |
 | `RUN_COST_CAP_USD` | `1.00` | Hard per-run cap; a run stops cleanly when it is reached (calls in flight can overshoot slightly) |
 | `DAILY_COST_CAP_USD` | `10.0` | Process-wide spend limit per UTC day across all runs; `POST /runs` returns `429` once it is reached. Kept in `<RUN_LOG_DIR>/ledger.json` when `RUN_LOG_DIR` is set, so it survives a restart; in memory otherwise |
 | `MAX_CONCURRENT_RUNS` | `3` | Runs in progress at once; `POST /runs` returns `429` above it |

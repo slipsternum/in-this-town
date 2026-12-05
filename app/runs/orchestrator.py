@@ -11,7 +11,8 @@ from app.compare import compare
 from app.core.cost import Budget, CostCapReached, DailyLedger, Usage
 from app.core.llm import LLMClient, LLMError, ResponseCache
 from app.core.providers import Provider
-from app.core.runlog import STAGES, StageInfo
+from app.core.limiter import react_limiter
+from app.core.runlog import STAGES, Concurrency, StageInfo
 from app.core.settings import Settings
 from app.crowd import build_entries, planning_areas, sample_crowd, sample_plan
 from app.findings import write_findings
@@ -69,7 +70,8 @@ async def strong_call(settings: Settings, st: StageTimer, call):
 async def execute(run: Run, settings: Settings, provider: Provider, cache: ResponseCache, store: RunStore, ledger: DailyLedger) -> None:
     log = run.log
     budget = Budget(settings.run_cost_cap_usd, ledger)
-    llm = LLMClient(provider, cache, budget, settings.react_concurrency, settings.llm_retries)
+    limiter = react_limiter(settings.react_concurrency, settings.react_concurrency_start, settings.react_concurrency_min, settings.react_concurrency_max)
+    llm = LLMClient(provider, cache, budget, limiter, settings.llm_retries)
     t0 = time.perf_counter()
     log.status = "running"
     run.emit("status", {"status": "running"})
@@ -119,7 +121,11 @@ async def execute(run: Run, settings: Settings, provider: Provider, cache: Respo
             async def on_resident(e):
                 run.emit("resident", {"resident": e.model_dump(mode="json", exclude={"card"})})
 
-            st.usage, capped = await react_all(llm, settings.resident_model, log.residents, announcement, on_resident)
+            limiter.mark()
+            try:
+                st.usage, capped = await react_all(llm, settings.resident_model, log.residents, announcement, on_resident)
+            finally:
+                st.info.concurrency = Concurrency(**vars(limiter.stats()))
             if capped:
                 st.note = "cost cap reached; remaining residents were not asked"
 

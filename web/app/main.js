@@ -4,7 +4,7 @@ import { S, DEMO_TEXT, STANCE_LABEL } from './strings.js';
 import { postRun, getRun, listRuns, openEvents, fileToBase64, getResidentVoice, ApiError } from './api.js';
 import { buildTimeline, playTimeline, loadSample } from './replay.js';
 import { residentsMap, countByArea, crowdSentence } from './map.js';
-import { runFacts, verdictSentence, verdictView, whatChangedView, peopleView, themesView, unclearView, suggestionsView, detailsView, briefView, residentView, evidenceView, howView, runsView, sampleSummary, dot } from './views.js';
+import { disclaimerNote, runFacts, verdictSentence, verdictView, whatChangedView, peopleView, themesView, unclearView, suggestionsView, detailsView, briefView, residentView, evidenceView, howView, runsView, sampleSummary, dot } from './views.js';
 
 const params = new URLSearchParams(location.search);
 const sampleName = params.get('sample');
@@ -159,7 +159,12 @@ async function openEvidence() {
     const res = await fetch(new URL('./evaluation.json', import.meta.url));
     if (res.ok && (res.headers.get('content-type') || '').includes('json')) data = await res.json();
   } catch (e) { data = null; }
-  replace(r.dlgEv.body, evidenceView(data));
+  let source = null;
+  try {
+    const res = await fetch(new URL('./evidence-sources.json', import.meta.url));
+    if (res.ok) source = await res.json();
+  } catch (e) { source = null; }
+  replace(r.dlgEv.body, evidenceView(data, source));
 }
 
 // ---------- scene ----------
@@ -971,10 +976,10 @@ function section(el, heading, body) {
 function renderVerdict() {
   if (!st.analysis) return;
   if (st.compare) {
-    section(r.secVerdict, S.compare.heading, whatChangedView(st.compare, onMove));
+    section(r.secVerdict, S.compare.heading, h('div', null, whatChangedView(st.compare, onMove), disclaimerNote()));
     return;
   }
-  section(r.secVerdict, S.result.verdictHeading, verdictView(st.analysis, st.findings, (st.brief && st.brief.stakes) || []));
+  section(r.secVerdict, S.result.verdictHeading, h('div', null, verdictView(st.analysis, st.findings, (st.brief && st.brief.stakes) || []), disclaimerNote()));
 }
 
 const moveCursor = {};

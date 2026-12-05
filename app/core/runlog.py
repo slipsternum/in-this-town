@@ -101,6 +101,16 @@ class Log(BaseModel):
     model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
+class Concurrency(Log):
+    """How the in-flight limit for the stage's calls behaved."""
+
+    adaptive: bool = Field(description="True when the limit adapts to errors; false for a fixed REACT_CONCURRENCY.")
+    start: int = Field(description="The limit when the stage began.")
+    lowest: int = Field(description="The lowest limit reached.")
+    highest: int = Field(description="The highest limit reached.")
+    backoffs: int = Field(description="Times a rate-limit or retryable error halved the limit.")
+
+
 class StageInfo(Log):
     status: StageStatus = "pending"
     started_at: Optional[str] = None
@@ -112,6 +122,7 @@ class StageInfo(Log):
     completion_tokens: int = 0
     cost_usd: float = 0.0
     note: Optional[str] = None
+    concurrency: Optional[Concurrency] = Field(default=None, description="Set on the react stage only; null elsewhere and in logs stored before it existed.")
 
 
 class Circumstances(Log):
@@ -320,7 +331,7 @@ class RunConfig(Log):
     resident_model: str
     strong_model: str
     cost_cap_usd: float
-    concurrency: int
+    concurrency: int = Field(description="The fixed in-flight limit for resident calls, or the adaptive limit's starting value.")
 
 
 class Totals(Log):

@@ -71,7 +71,7 @@ async def preview(
     source: Optional[str] = None,
 ) -> dict:
     budget = Budget(settings.run_cost_cap_usd, ledger)
-    llm = LLMClient(provider, cache, budget, settings.react_concurrency, settings.llm_retries)
+    llm = LLMClient(provider, cache, budget, settings.react_concurrency or settings.react_concurrency_start, settings.llm_retries)
     allowed = planning_areas(settings)
     timer = _Timer()
     res = await strong_call(settings, timer, lambda m: ingest(llm, m, text, image, note, allowed, sender, source))  # type: ignore[arg-type]

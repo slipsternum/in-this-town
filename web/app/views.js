@@ -440,35 +440,64 @@ function agreementBadge(ok) {
   return h('span', { class: `ev-badge ${ok ? 'ok' : 'warn'}` }, icon(ok ? 'circle-check' : 'triangle-alert', 14), ok ? S.evidence.agrees : S.evidence.differs);
 }
 
-export function evidenceView(data) {
-  const cases = (data && data.cases) || [];
-  if (!cases.length) return h('div', { class: 'empty' }, h('strong', null, S.evidence.unavailable), h('p', { class: 'muted' }, S.evidence.unavailableHelp));
+/** The standing caveat on every result: a direction check, not a measure of the population. */
+export function disclaimerNote() {
+  return h('p', { class: 'disclaimer' }, icon('info', 14), h('span', null, S.disclaimer));
+}
+
+/** Outlet links for the case, one per source, named by site. */
+function sourceLinks(urls) {
+  if (!urls || !urls.length) return null;
+  const byName = new Map();
+  for (const u of urls) {
+    let host = '';
+    try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { continue; }
+    const key = Object.keys(S.evidence.outlets).find((k) => host === k || host.endsWith('.' + k));
+    const name = key ? S.evidence.outlets[key] : host;
+    byName.set(name, (byName.get(name) || []).concat(u));
+  }
+  return h('ul', { class: 'ev-links' }, [...byName.entries()].flatMap(([name, list]) => list.map((u, i) => h('li', null,
+    h('a', { href: u, target: '_blank', rel: 'noopener' }, list.length > 1 ? `${name} ${i + 1}` : name)))));
+}
+
+/** One checked case: the comparison and verdict, then sources, sample size, method, caveat and details. */
+export function evidenceView(data, source = null) {
+  const all = (data && data.cases) || [];
+  const c = (source && all.find((x) => x.title === source.title)) || all[0];
+  if (!c) return h('div', { class: 'empty' }, h('strong', null, S.evidence.unavailable), h('p', { class: 'muted' }, S.evidence.unavailableHelp));
+  const real = c.real || {}, sim = c.simulated || {}, aff = c.simulated_affected;
+  const range = (g, s) => (g.ci && g.ci[s] ? ` (${pct(g.ci[s][0], 0)} to ${pct(g.ci[s][1], 0)})` : '');
+  const fact = (label, value) => h('div', { class: 'kv' }, h('dt', null, label), h('dd', { class: 'num' }, value));
   return h('div', { class: 'ev-v2' },
-    h('p', { class: 'ev-lead muted' }, S.evidence.lead),
-    cases.map((c) => {
-      const real = c.real || {}, sim = c.simulated || {}, aff = c.simulated_affected;
-      const range = (g, s) => (g.ci && g.ci[s] ? ` (${pct(g.ci[s][0], 0)} to ${pct(g.ci[s][1], 0)})` : '');
-      return h('article', { class: 'ev-card' },
-        h('div', { class: 'ev-card-head' }, h('h3', null, c.title), agreementBadge(agrees(c))),
-        h('div', { class: 'ev-meters' },
-          meterBlock(S.evidence.real, S.evidence.n(real.n), real),
-          meterBlock(S.evidence.simulated, S.evidence.residents(sim.n), sim),
-          aff ? meterBlock(S.evidence.affected, S.evidence.residents(aff.n), aff) : null),
-        c.verdict ? h('p', { class: 'ev-verdict' }, c.verdict) : null,
-        h('details', { class: 'ev-details' },
-          h('summary', null, icon('chevron-right', 14), S.evidence.details),
-          h('div', { class: 'ev-details-body' },
-            h('table', null, h('thead', null, h('tr', null, h('th', { scope: 'col' }, S.result.stanceHeading), h('th', { scope: 'col', class: 'r' }, S.evidence.real), aff ? h('th', { scope: 'col', class: 'r' }, S.evidence.affected) : null, h('th', { scope: 'col', class: 'r' }, S.evidence.simulated))),
-              h('tbody', null, STANCES.map((s) => h('tr', null,
-                h('th', { scope: 'row' }, dot(s), STANCE_LABEL[s]),
-                h('td', { class: 'r num' }, pct(real[s] || 0, 0)),
-                aff ? h('td', { class: 'r num' }, pct(aff[s] || 0, 0), h('span', { class: 'muted' }, range(aff, s))) : null,
-                h('td', { class: 'r num' }, pct(sim[s] || 0, 0), h('span', { class: 'muted' }, range(sim, s))))))),
-            c.source_note ? h('p', { class: 'help' }, h('strong', null, S.evidence.source), ' ', c.source_note) : null,
-            (c.theme_overlap || []).length ? h('div', null, h('h4', { class: 'label' }, S.evidence.themes),
-              h('ul', { class: 'plain' }, c.theme_overlap.map((t) => h('li', null, t.real_theme, ': ', h('span', { class: 'muted' }, t.matched_sim_theme ? `${S.evidence.matched}: ${t.matched_sim_theme}` : S.evidence.unmatched))))) : null,
-            c.notes ? h('p', { class: 'muted' }, h('strong', null, S.evidence.notes), ' ', c.notes) : null)));
-    }));
+    h('article', { class: 'ev-card' },
+      h('div', { class: 'ev-card-head' }, h('h3', null, c.title), agreementBadge(agrees(c))),
+      h('div', { class: 'ev-meters' },
+        meterBlock(S.evidence.real, S.evidence.n(real.n), real),
+        aff ? meterBlock(S.evidence.affected, S.evidence.residents(aff.n), aff) : null,
+        meterBlock(S.evidence.simulated, S.evidence.residents(sim.n), sim)),
+      c.verdict ? h('p', { class: 'ev-verdict' }, c.verdict) : null),
+    source && source.urls && source.urls.length ? h('section', { class: 'ev-sec' }, h('h3', { class: 'label' }, S.evidence.sources), sourceLinks(source.urls)) : null,
+    h('section', { class: 'ev-sec' }, h('h3', { class: 'label' }, S.evidence.sampleHeading),
+      h('dl', { class: 'kvs' },
+        fact(S.evidence.sampleReal, String(real.n)),
+        fact(S.evidence.sampleSim, String(sim.n)),
+        aff ? fact(S.evidence.sampleAffected, String(aff.n)) : null)),
+    h('section', { class: 'ev-sec' }, h('h3', { class: 'label' }, S.evidence.methodHeading),
+      h('ul', { class: 'plain' }, S.evidence.method.map((m) => h('li', null, m)))),
+    h('div', { class: 'ev-caveat' }, disclaimerNote()),
+    h('details', { class: 'ev-details' },
+      h('summary', null, icon('chevron-right', 14), S.evidence.details),
+      h('div', { class: 'ev-details-body' },
+        h('table', null, h('thead', null, h('tr', null, h('th', { scope: 'col' }, S.result.stanceHeading), h('th', { scope: 'col', class: 'r' }, S.evidence.real), aff ? h('th', { scope: 'col', class: 'r' }, S.evidence.affected) : null, h('th', { scope: 'col', class: 'r' }, S.evidence.simulated))),
+          h('tbody', null, STANCES.map((s) => h('tr', null,
+            h('th', { scope: 'row' }, dot(s), STANCE_LABEL[s]),
+            h('td', { class: 'r num' }, pct(real[s] || 0, 0)),
+            aff ? h('td', { class: 'r num' }, pct(aff[s] || 0, 0), h('span', { class: 'muted' }, range(aff, s))) : null,
+            h('td', { class: 'r num' }, pct(sim[s] || 0, 0), h('span', { class: 'muted' }, range(sim, s))))))),
+        (c.theme_overlap || []).length ? h('div', null, h('h4', { class: 'label' }, S.evidence.themes),
+          h('ul', { class: 'plain' }, c.theme_overlap.map((t) => h('li', null, t.real_theme, ': ', h('span', { class: 'muted' }, t.matched_sim_theme ? `${S.evidence.matched}: ${t.matched_sim_theme}` : S.evidence.unmatched))))) : null,
+        c.source_note ? h('p', { class: 'help' }, c.source_note) : null,
+        c.notes ? h('p', { class: 'muted' }, h('strong', null, S.evidence.notes), ' ', c.notes) : null)));
 }
 
 export function howView() {

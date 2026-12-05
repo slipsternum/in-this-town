@@ -36,7 +36,10 @@ class Settings(BaseSettings):
     strong_fallback_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = ""
     tts_model: str = "gemini-3.8-flash-tts"
-    react_concurrency: int = 24
+    react_concurrency: Optional[int] = None
+    react_concurrency_start: int = 64
+    react_concurrency_max: int = 96
+    react_concurrency_min: int = 8
     run_cost_cap_usd: float = 1.00
     daily_cost_cap_usd: float = 10.0
     max_concurrent_runs: int = 3

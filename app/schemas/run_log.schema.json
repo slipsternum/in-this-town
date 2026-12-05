@@ -449,6 +449,45 @@
       "title": "Compare",
       "type": "object"
     },
+    "Concurrency": {
+      "description": "How the in-flight limit for the stage's calls behaved.",
+      "properties": {
+        "adaptive": {
+          "description": "True when the limit adapts to errors; false for a fixed REACT_CONCURRENCY.",
+          "title": "Adaptive",
+          "type": "boolean"
+        },
+        "start": {
+          "description": "The limit when the stage began.",
+          "title": "Start",
+          "type": "integer"
+        },
+        "lowest": {
+          "description": "The lowest limit reached.",
+          "title": "Lowest",
+          "type": "integer"
+        },
+        "highest": {
+          "description": "The highest limit reached.",
+          "title": "Highest",
+          "type": "integer"
+        },
+        "backoffs": {
+          "description": "Times a rate-limit or retryable error halved the limit.",
+          "title": "Backoffs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "adaptive",
+        "start",
+        "lowest",
+        "highest",
+        "backoffs"
+      ],
+      "title": "Concurrency",
+      "type": "object"
+    },
     "Confusion": {
       "properties": {
         "count": {
@@ -1054,6 +1093,7 @@
           "type": "number"
         },
         "concurrency": {
+          "description": "The fixed in-flight limit for resident calls, or the adaptive limit's starting value.",
           "title": "Concurrency",
           "type": "integer"
         }
@@ -1433,6 +1473,18 @@
           ],
           "default": null,
           "title": "Note"
+        },
+        "concurrency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Concurrency"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set on the react stage only; null elsewhere and in logs stored before it existed."
         }
       },
       "required": [
@@ -1445,7 +1497,8 @@
         "prompt_tokens",
         "completion_tokens",
         "cost_usd",
-        "note"
+        "note",
+        "concurrency"
       ],
       "title": "StageInfo",
       "type": "object"

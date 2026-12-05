@@ -207,7 +207,7 @@ def build_router(settings: Settings, provider: Provider) -> APIRouter:
                 resident_model=settings.resident_model,
                 strong_model=settings.strong_model,
                 cost_cap_usd=settings.run_cost_cap_usd,
-                concurrency=settings.react_concurrency,
+                concurrency=settings.react_concurrency or settings.react_concurrency_start,
             ),
             stages={s: StageInfo() for s in STAGES},
         )

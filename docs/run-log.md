@@ -18,7 +18,7 @@ Everything below is also available incrementally over `GET /runs/{id}/events` (s
 | `error` | string or null | Set when `failed`. An error in the `analyse` or `findings` stage does not fail the run: that stage is `failed` with its `note` set, the run is `completed`, and `analysis` (and with it `findings`) or `findings` alone is null |
 | `created_at`, `finished_at` | ISO 8601 UTC, millisecond precision | |
 | `request` | object | `text`, `has_image`, `audience_note`, `sender` (who issued the announcement, for example "Sengkang Town Council"), `source` (where it appeared: outlet, date, link), `n`, `seed`, `previous_run_id`, `areas`, `scope`, `stakes` (the last three are what the sender supplied, each null when not given; see "Reach and stakes"). The image itself is not stored. |
-| `config` | object | `provider`, `resident_model`, `strong_model`, `cost_cap_usd`, `concurrency` |
+| `config` | object | `provider`, `resident_model`, `strong_model`, `cost_cap_usd`, `concurrency` (the fixed `REACT_CONCURRENCY`, or the adaptive limit's starting value) |
 | `stages` | object | One entry per stage, see below |
 | `totals` | object | The run's cost and time readout: `seconds` (wall time from the start of ingest to the end of the last stage), `cost_usd` (model spend, the sum of the stages' `cost_usd`), `calls`, `prompt_tokens`, `completion_tokens`. Set once when the run ends (zeros while it runs) and sent again in the `done` event. Excludes `POST /audience` (whose ingest call the run then reads from the cache at no cost) and voice clips |
 | `brief` | object or null | Ingest output |
@@ -30,7 +30,7 @@ Everything below is also available incrementally over `GET /runs/{id}/events` (s
 
 ## stages
 
-Keys: `ingest`, `scene`, `sample`, `cards`, `react`, `analyse`, `themes`, `findings`, `compare`; they run in the order `ingest`, `scene`, `sample`, `cards`, `react`, `analyse`, `themes`, `findings`, `compare` (the crowd is drawn after ingest, because the brief's reach and stakes decide who is drawn). Each has `status` (`pending`, `running`, `done`, `skipped`, `failed`), `started_at`, `seconds`, `model` (null for stages without a model), `calls`, `cached_calls`, `prompt_tokens`, `completion_tokens`, `cost_usd`, `note` (for example the cost-cap message). Cached calls cost nothing and are counted in `cached_calls`.
+Keys: `ingest`, `scene`, `sample`, `cards`, `react`, `analyse`, `themes`, `findings`, `compare`; they run in the order `ingest`, `scene`, `sample`, `cards`, `react`, `analyse`, `themes`, `findings`, `compare` (the crowd is drawn after ingest, because the brief's reach and stakes decide who is drawn). Each has `status` (`pending`, `running`, `done`, `skipped`, `failed`), `started_at`, `seconds`, `model` (null for stages without a model), `calls`, `cached_calls`, `prompt_tokens`, `completion_tokens`, `cost_usd`, `note` (for example the cost-cap message), and `concurrency` (react stage only, null elsewhere and in older logs): `{adaptive, start, lowest, highest, backoffs}`, the in-flight limit for resident calls at the stage's start, the lowest and highest it reached, and how many times a rate-limit or retryable error halved it. A fixed `REACT_CONCURRENCY` gives `adaptive: false` and all three limits equal. Cached calls cost nothing and are counted in `cached_calls`.
 
 ## brief
 

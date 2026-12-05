@@ -188,7 +188,7 @@ export function createAudience({ draft, getBody }) {
       h('div', { class: 'aud-map' }, mapView.el),
       local ? townPicker() : null,
       h('section', { class: 'aud-sec' }, h('h3', null, A.why), h('p', null, o.reason)),
-      h('section', { class: 'aud-sec' }, h('h3', null, A.stakes),
+      h('section', { class: 'aud-sec' }, h('h3', null, A.stakes), h('p', { class: 'aud-seg-note' }, A.assumedHelp),
         stakes.length ? h('ul', { class: 'aud-stakes' }, stakes) : h('p', { class: 'muted' }, A.stakesNone)),
       h('section', { class: 'aud-sec' }, h('h3', null, A.crowd), sizeGroup, h('p', { class: 'aud-seg-note' }, S.expectation(draft.n))),
       h('button', { type: 'button', class: 'btn primary aud-use', onclick: () => { select(id); sheet.el.close(); } }, A.use),

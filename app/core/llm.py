@@ -6,12 +6,13 @@ import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import BaseModel, ValidationError
 
 from . import logging as telemetry
 from .cost import Budget
+from .limiter import CallLimiter
 from .providers import LLMRequest, Provider, ProviderError
 from .retry import wait_seconds
 
@@ -57,11 +58,12 @@ class CallResult:
 
 
 class LLMClient:
-    def __init__(self, provider: Provider, cache: ResponseCache, budget: Budget, concurrency: int, retries: int):
+    def __init__(self, provider: Provider, cache: ResponseCache, budget: Budget, concurrency: Union[int, CallLimiter], retries: int):
+        """`concurrency` is a fixed in-flight limit, or a CallLimiter that adapts it."""
         self.provider = provider
         self.cache = cache
         self.budget = budget
-        self.sem = asyncio.Semaphore(concurrency)
+        self.limiter = concurrency if isinstance(concurrency, CallLimiter) else CallLimiter(concurrency, concurrency, concurrency)
         self.retries = retries
 
     def _key(self, req: LLMRequest) -> str:
@@ -78,7 +80,7 @@ class LLMClient:
                 return CallResult(parsed, 0.0, hit["prompt_tokens"], hit["completion_tokens"], 0.0, True, 0)
             except ValidationError:
                 pass
-        async with self.sem:
+        async with self.limiter.slot():
             spent = 0.0
             last = "unknown error"
             for attempt in range(self.retries + 1):
@@ -89,10 +91,13 @@ class LLMClient:
                         res = await self.provider.generate(req)
                     except ProviderError as e:
                         last = str(e)
+                        if e.retryable:
+                            self.limiter.backoff()
                         if not e.retryable or attempt == self.retries:
                             raise LLMError(last) from e
                         await asyncio.sleep(wait_seconds(attempt, e.retry_after))
                         continue
+                await self.limiter.success()
                 latency = time.perf_counter() - t0
                 cost = res.cost_usd or 0.0
                 self.budget.add(cost)
@@ -109,7 +114,7 @@ class LLMClient:
 
     async def embed(self, texts: list[str], model: str):
         self.budget.check()
-        async with self.sem:
+        async with self.limiter.slot():
             try:
                 res = await self.provider.embed(texts, model)
             except ProviderError as e:

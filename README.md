@@ -3,6 +3,7 @@
 Before a town council, transport operator or agency sends a change announcement, In This Town shows how the people it reaches are likely to read it. The sender pastes the notice or a photo of it. A crowd of synthetic Singapore residents, drawn from the towns the change touches, reacts one by one; the reaction plays out in a 3D scene of the place and is summarised as who supports, who objects, why, and what is unclear. The sender rewrites the notice and reruns it on the same residents to see who moved.
 
 - Live: <https://in-this-town-25955328916.asia-southeast1.run.app>
+- Code: <https://github.com/slipsternum/in-this-town>
 - Video: TBD
 - Offline replay of a recorded run and its rewrite, no model calls: <https://in-this-town-25955328916.asia-southeast1.run.app/?sample=pickleball_base&autoplay=1>
 
@@ -48,7 +49,7 @@ The texts, audiences and stakes are in `web/app/examples.json`; the images in `w
 | Findings | `gemini-4-hydrogen` | One call writes the headline, what is unclear and rewrite suggestions, each tied to counts from the run |
 | Resident voice | `gemini-3.8-flash-tts` | On request, speaks one resident's reaction |
 
-Everything else is deterministic code with no model call: sampling, each resident's stakes and circumstances, stance shares and intervals, how residents are grouped into reason themes, the paired comparison of a rerun and the evaluation scorer. A 150-resident run takes about 30 seconds and costs about US$0.10. The service runs on Cloud Run, scales to zero, and keeps run logs, voice clips and its daily spend ledger in a Cloud Storage bucket.
+Everything else is deterministic code with no model call: sampling, each resident's stakes and circumstances, stance shares and intervals, how residents are grouped into reason themes, the paired comparison of a rerun and the evaluation scorer. A 150-resident run takes about 30 seconds and costs about US$0.10. The service runs on Cloud Run, scales to zero, and keeps personas, the response cache, run logs, voice clips and its daily spend ledger in Firestore, with a Cloud Storage bucket for oversized voice clips.
 
 ## How it was checked
 
@@ -62,7 +63,7 @@ Everything else is deterministic code with no model call: sampling, each residen
 - **Stake shares.** A stake's share (for example how many residents live beside a court) is an assumption unless the notice or the sender states it. The overall split moves with these shares; the split among residents with a stake is the sturdier figure.
 - **Noise band.** Two runs of the same text differ for about 11% of residents. A rerun's shift is reported as real only when it exceeds that band and its paired interval excludes zero.
 - **Prompt framing** (`experiments/exp04_framing/report.md`). Second-person and third-person resident cards were compared; framing did not change stance, so the simpler card stays.
-- **Tests.** 96 tests replay recorded model responses: the run-log contract, the audience preview, reach and stakes, sampling and reuse of residents on a rerun, the comparison maths, theme grouping and naming, scene direction, voices, the guard that keeps announcement text from acting as instructions, retries, the cost caps and state surviving a restart.
+- **Tests.** More than 100 tests replay recorded model responses: the run-log contract, the audience preview, reach and stakes, sampling and reuse of residents on a rerun, the comparison maths, theme grouping and naming, scene direction, voices, the guard that keeps announcement text from acting as instructions, retries, the cost caps and state surviving a restart.
 
 ## Limits
 

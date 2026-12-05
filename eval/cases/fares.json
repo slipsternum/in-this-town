@@ -1,0 +1,45 @@
+{
+  "id": "ptc-fares-2026",
+  "title": "Public Transport Council raises bus and MRT fares by 7.0% from 26 December 2026",
+  "sender_type": "regulator",
+  "date": "2026-09-29",
+  "source_urls": [
+    "https://www.ptc.gov.sg/media-centre/newsroom/fare-review-exercise-2026",
+    "https://www.channelnewsasia.com/singapore/mrt-bus-fares-record-hike-public-transport-sbs-smrt-6417731",
+    "https://www.facebook.com/ChannelNewsAsia/posts/public-transport-card-fares-will-increase-by-12-to-13-cents-per-journey-for-adul/1546291097527271",
+    "https://www.facebook.com/TheStraitsTimes/posts/adult-commuters-will-pay-12-or-13-cents-more-for-bus-and-train-rides-from-dec-26/1394221979531625",
+    "https://www.facebook.com/groups/malaysia.singapore.border.crossers/posts/4093233010813874"
+  ],
+  "n_coded": 20,
+  "stance_counts": {"support": 3, "neutral": 4, "oppose": 13},
+  "themes": [
+    {"label": "no reversal if costs fall", "count": 2},
+    {"label": "justification doubted", "count": 2},
+    {"label": "service not improving", "count": 1},
+    {"label": "no alternative to transit", "count": 1},
+    {"label": "accountability", "count": 1},
+    {"label": "short trips hit harder", "count": 1},
+    {"label": "fares only go up", "count": 2},
+    {"label": "out of touch", "count": 1},
+    {"label": "cost of living squeeze", "count": 1},
+    {"label": "link to officials' pay", "count": 1},
+    {"label": "wages versus fares", "count": 1},
+    {"label": "adapt behaviour", "count": 1},
+    {"label": "monthly impact estimate", "count": 1},
+    {"label": "budget for it", "count": 1},
+    {"label": "service quality justifies", "count": 1},
+    {"label": "fares still affordable", "count": 1},
+    {"label": "subsidy context", "count": 1}
+  ],
+  "announcement": "PTC has decided to grant an overall fare increase of 7.0% for this year's Fare Review Exercise. This is less than half the maximum allowable fare adjustment quantum. From 26 December 2026, adult card fares rise by 12 cents for journeys up to 3.2 km and 13 cents for longer journeys. Card fares for students, seniors and persons with disabilities rise by 5 cents. Workfare Transport Concession Scheme card fares are unchanged. Adult cash fares rise by 20 cents. Monthly pass prices are unchanged. Public Transport Vouchers rise from $60 to $80 per eligible household. The increase reflects higher energy prices and fare adjustments deferred from earlier years; a further 7.7 percentage points is deferred to future exercises.",
+  "suggested_request": {
+    "text": "PTC has decided to grant an overall fare increase of 7.0% for this year's Fare Review Exercise. This is less than half the maximum allowable fare adjustment quantum. From 26 December 2026, adult card fares rise by 12 cents for journeys up to 3.2 km and 13 cents for longer journeys. Card fares for students, seniors and persons with disabilities rise by 5 cents. Workfare Transport Concession Scheme card fares are unchanged. Adult cash fares rise by 20 cents. Monthly pass prices are unchanged. Public Transport Vouchers rise from $60 to $80 per eligible household. The increase reflects higher energy prices and fare adjustments deferred from earlier years; a further 7.7 percentage points is deferred to future exercises.",
+    "n": 150,
+    "scope": "national",
+    "stakes": [
+      {"id": "rides_bus_or_mrt_daily", "statement_true": "They take the bus or MRT on most days, at least two journeys a day.", "statement_false": "They seldom take the bus or MRT.", "share": 0.6, "note": "Assumed: a majority of residents commute by public transport."},
+      {"id": "household_budget_is_tight", "statement_true": "Their household watches every dollar; a few dollars more a month matters.", "statement_false": "A few dollars more a month makes no difference to their household.", "share": 0.3, "note": "Assumed."}
+    ]
+  },
+  "source_note": "Counts are one coder's stance and theme codes of public online comments; no comment text is stored here. The threads carry heavy political content, which was excluded from coding; most supportive comments came from a cross-border commuter group."
+}

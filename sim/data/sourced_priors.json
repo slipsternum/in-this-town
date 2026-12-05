@@ -1,0 +1,1054 @@
+{
+ "built_by": "research/priors/scripts/export_for_sim.py",
+ "household_income_band": {
+  "quality": "derived",
+  "source": "Household Expenditure Survey 2023, Resident Households by Monthly Household Income and Type of Dwelling (SingStat Table Builder 17959); Household Expenditure Survey 2023, Resident Households by Monthly Household Income and Occupation of Main Income Earner (17961)",
+  "method": "P(band | dwelling, occupation) proportional to P(band | dwelling) x P(band | occupation) / P(band), then normalised. Both inputs are Household Expenditure Survey 2023 tables (17959, 17961). Assumes dwelling and occupation are conditionally independent given band, which overstates the combined effect somewhat because they correlate.",
+  "bands": [
+   "below $3,000",
+   "$3,000 to $5,999",
+   "$6,000 to $9,999",
+   "$10,000 to $14,999",
+   "$15,000 and above"
+  ],
+  "by_dwelling_and_occupation": {
+   "HDB 1-2 room flat": {
+    "Senior Official or Manager": [
+     0.0576,
+     0.2796,
+     0.3914,
+     0.1939,
+     0.0774
+    ],
+    "Professional": [
+     0.0143,
+     0.269,
+     0.4061,
+     0.2991,
+     0.0115
+    ],
+    "Associate Professional or Technician": [
+     0.1114,
+     0.3689,
+     0.3834,
+     0.1336,
+     0.0027
+    ],
+    "Clerical Worker": [
+     0.0946,
+     0.5453,
+     0.3088,
+     0.0504,
+     0.0008
+    ],
+    "Service or Sales Worker": [
+     0.2449,
+     0.5627,
+     0.1615,
+     0.0305,
+     0.0004
+    ],
+    "Production Craftsman or Related Worker": [
+     0.2113,
+     0.5604,
+     0.1859,
+     0.042,
+     0.0005
+    ],
+    "Plant or Machine Operator or Assembler": [
+     0.2285,
+     0.5774,
+     0.1678,
+     0.026,
+     0.0003
+    ],
+    "Cleaner, Labourer or Related Worker": [
+     0.3333,
+     0.5736,
+     0.0838,
+     0.0092,
+     0.0001
+    ],
+    "Agricultural or Fishery Worker": [
+     0.3333,
+     0.5736,
+     0.0838,
+     0.0092,
+     0.0001
+    ],
+    "Retired": [
+     0.8153,
+     0.1613,
+     0.0202,
+     0.0031,
+     0.0001
+    ],
+    "Homemaker": [
+     0.4939,
+     0.326,
+     0.134,
+     0.044,
+     0.002
+    ],
+    "Unemployed": [
+     0.4939,
+     0.326,
+     0.134,
+     0.044,
+     0.002
+    ],
+    "Student": [
+     0.4939,
+     0.326,
+     0.134,
+     0.044,
+     0.002
+    ],
+    "National Service": [
+     0.4939,
+     0.326,
+     0.134,
+     0.044,
+     0.002
+    ]
+   },
+   "HDB 3-room flat": {
+    "Senior Official or Manager": [
+     0.0043,
+     0.0339,
+     0.1087,
+     0.1059,
+     0.7472
+    ],
+    "Professional": [
+     0.0025,
+     0.0776,
+     0.2678,
+     0.3879,
+     0.2642
+    ],
+    "Associate Professional or Technician": [
+     0.032,
+     0.1729,
+     0.411,
+     0.2817,
+     0.1024
+    ],
+    "Clerical Worker": [
+     0.0362,
+     0.3409,
+     0.4416,
+     0.1418,
+     0.0394
+    ],
+    "Service or Sales Worker": [
+     0.1199,
+     0.4496,
+     0.2952,
+     0.1095,
+     0.0258
+    ],
+    "Production Craftsman or Related Worker": [
+     0.0964,
+     0.4173,
+     0.3166,
+     0.1406,
+     0.029
+    ],
+    "Plant or Machine Operator or Assembler": [
+     0.1127,
+     0.4649,
+     0.3091,
+     0.094,
+     0.0194
+    ],
+    "Cleaner, Labourer or Related Worker": [
+     0.2009,
+     0.5643,
+     0.1886,
+     0.0408,
+     0.0055
+    ],
+    "Agricultural or Fishery Worker": [
+     0.2009,
+     0.5643,
+     0.1886,
+     0.0408,
+     0.0055
+    ],
+    "Retired": [
+     0.6858,
+     0.2215,
+     0.0635,
+     0.0193,
+     0.0099
+    ],
+    "Homemaker": [
+     0.2341,
+     0.2523,
+     0.2372,
+     0.1532,
+     0.1231
+    ],
+    "Unemployed": [
+     0.2341,
+     0.2523,
+     0.2372,
+     0.1532,
+     0.1231
+    ],
+    "Student": [
+     0.2341,
+     0.2523,
+     0.2372,
+     0.1532,
+     0.1231
+    ],
+    "National Service": [
+     0.2341,
+     0.2523,
+     0.2372,
+     0.1532,
+     0.1231
+    ]
+   },
+   "HDB 4-room flat": {
+    "Senior Official or Manager": [
+     0.0009,
+     0.0092,
+     0.0466,
+     0.0756,
+     0.8677
+    ],
+    "Professional": [
+     0.0008,
+     0.0293,
+     0.1595,
+     0.3844,
+     0.426
+    ],
+    "Associate Professional or Technician": [
+     0.0125,
+     0.0855,
+     0.3205,
+     0.3654,
+     0.2162
+    ],
+    "Clerical Worker": [
+     0.0178,
+     0.2122,
+     0.4337,
+     0.2316,
+     0.1047
+    ],
+    "Service or Sales Worker": [
+     0.0671,
+     0.3194,
+     0.3309,
+     0.2042,
+     0.0783
+    ],
+    "Production Craftsman or Related Worker": [
+     0.0511,
+     0.2809,
+     0.3362,
+     0.2484,
+     0.0834
+    ],
+    "Plant or Machine Operator or Assembler": [
+     0.0648,
+     0.3391,
+     0.3557,
+     0.18,
+     0.0604
+    ],
+    "Cleaner, Labourer or Related Worker": [
+     0.1376,
+     0.4906,
+     0.2586,
+     0.093,
+     0.0203
+    ],
+    "Agricultural or Fishery Worker": [
+     0.1376,
+     0.4906,
+     0.2586,
+     0.093,
+     0.0203
+    ],
+    "Retired": [
+     0.5659,
+     0.232,
+     0.105,
+     0.053,
+     0.0441
+    ],
+    "Homemaker": [
+     0.1061,
+     0.1451,
+     0.2153,
+     0.2313,
+     0.3023
+    ],
+    "Unemployed": [
+     0.1061,
+     0.1451,
+     0.2153,
+     0.2313,
+     0.3023
+    ],
+    "Student": [
+     0.1061,
+     0.1451,
+     0.2153,
+     0.2313,
+     0.3023
+    ],
+    "National Service": [
+     0.1061,
+     0.1451,
+     0.2153,
+     0.2313,
+     0.3023
+    ]
+   },
+   "HDB 5-room or executive flat": {
+    "Senior Official or Manager": [
+     0.0004,
+     0.0045,
+     0.0224,
+     0.0452,
+     0.9275
+    ],
+    "Professional": [
+     0.0004,
+     0.0183,
+     0.0987,
+     0.2961,
+     0.5864
+    ],
+    "Associate Professional or Technician": [
+     0.0088,
+     0.0638,
+     0.2366,
+     0.3358,
+     0.355
+    ],
+    "Clerical Worker": [
+     0.0143,
+     0.1809,
+     0.3655,
+     0.243,
+     0.1963
+    ],
+    "Service or Sales Worker": [
+     0.0558,
+     0.2818,
+     0.2886,
+     0.2218,
+     0.152
+    ],
+    "Production Craftsman or Related Worker": [
+     0.0419,
+     0.2441,
+     0.2889,
+     0.2657,
+     0.1594
+    ],
+    "Plant or Machine Operator or Assembler": [
+     0.0552,
+     0.3065,
+     0.3179,
+     0.2002,
+     0.1201
+    ],
+    "Cleaner, Labourer or Related Worker": [
+     0.1253,
+     0.4739,
+     0.247,
+     0.1106,
+     0.0432
+    ],
+    "Agricultural or Fishery Worker": [
+     0.1253,
+     0.4739,
+     0.247,
+     0.1106,
+     0.0432
+    ],
+    "Retired": [
+     0.5173,
+     0.2249,
+     0.1006,
+     0.0632,
+     0.094
+    ],
+    "Homemaker": [
+     0.0711,
+     0.1031,
+     0.1512,
+     0.2022,
+     0.4724
+    ],
+    "Unemployed": [
+     0.0711,
+     0.1031,
+     0.1512,
+     0.2022,
+     0.4724
+    ],
+    "Student": [
+     0.0711,
+     0.1031,
+     0.1512,
+     0.2022,
+     0.4724
+    ],
+    "National Service": [
+     0.0711,
+     0.1031,
+     0.1512,
+     0.2022,
+     0.4724
+    ]
+   },
+   "condominium or private apartment": {
+    "Senior Official or Manager": [
+     0.0003,
+     0.0019,
+     0.0082,
+     0.0179,
+     0.9716
+    ],
+    "Professional": [
+     0.0004,
+     0.0103,
+     0.0467,
+     0.1511,
+     0.7915
+    ],
+    "Associate Professional or Technician": [
+     0.009,
+     0.0443,
+     0.1391,
+     0.2127,
+     0.5949
+    ],
+    "Clerical Worker": [
+     0.0174,
+     0.1499,
+     0.2564,
+     0.1837,
+     0.3926
+    ],
+    "Service or Sales Worker": [
+     0.0698,
+     0.2393,
+     0.2075,
+     0.1718,
+     0.3115
+    ],
+    "Production Craftsman or Related Worker": [
+     0.0524,
+     0.2073,
+     0.2077,
+     0.2059,
+     0.3267
+    ],
+    "Plant or Machine Operator or Assembler": [
+     0.072,
+     0.2714,
+     0.2383,
+     0.1617,
+     0.2566
+    ],
+    "Cleaner, Labourer or Related Worker": [
+     0.1722,
+     0.4418,
+     0.1949,
+     0.094,
+     0.0971
+    ],
+    "Agricultural or Fishery Worker": [
+     0.1722,
+     0.4418,
+     0.1949,
+     0.094,
+     0.0971
+    ],
+    "Retired": [
+     0.5618,
+     0.1657,
+     0.0628,
+     0.0425,
+     0.1672
+    ],
+    "Homemaker": [
+     0.0631,
+     0.0621,
+     0.0771,
+     0.1111,
+     0.6866
+    ],
+    "Unemployed": [
+     0.0631,
+     0.0621,
+     0.0771,
+     0.1111,
+     0.6866
+    ],
+    "Student": [
+     0.0631,
+     0.0621,
+     0.0771,
+     0.1111,
+     0.6866
+    ],
+    "National Service": [
+     0.0631,
+     0.0621,
+     0.0771,
+     0.1111,
+     0.6866
+    ]
+   },
+   "landed house": {
+    "Senior Official or Manager": [
+     0.0001,
+     0.0019,
+     0.0079,
+     0.011,
+     0.9791
+    ],
+    "Professional": [
+     0.0002,
+     0.0105,
+     0.0474,
+     0.0983,
+     0.8436
+    ],
+    "Associate Professional or Technician": [
+     0.0048,
+     0.047,
+     0.1464,
+     0.1437,
+     0.6582
+    ],
+    "Clerical Worker": [
+     0.0093,
+     0.1596,
+     0.2708,
+     0.1245,
+     0.4358
+    ],
+    "Service or Sales Worker": [
+     0.0382,
+     0.2618,
+     0.2251,
+     0.1196,
+     0.3553
+    ],
+    "Production Craftsman or Related Worker": [
+     0.0288,
+     0.2275,
+     0.2261,
+     0.1438,
+     0.3738
+    ],
+    "Plant or Machine Operator or Assembler": [
+     0.0394,
+     0.2969,
+     0.2585,
+     0.1126,
+     0.2927
+    ],
+    "Cleaner, Labourer or Related Worker": [
+     0.0976,
+     0.5007,
+     0.2191,
+     0.0678,
+     0.1147
+    ],
+    "Agricultural or Fishery Worker": [
+     0.0976,
+     0.5007,
+     0.2191,
+     0.0678,
+     0.1147
+    ],
+    "Retired": [
+     0.3957,
+     0.2333,
+     0.0876,
+     0.0381,
+     0.2453
+    ],
+    "Homemaker": [
+     0.033,
+     0.0649,
+     0.0799,
+     0.0739,
+     0.7483
+    ],
+    "Unemployed": [
+     0.033,
+     0.0649,
+     0.0799,
+     0.0739,
+     0.7483
+    ],
+    "Student": [
+     0.033,
+     0.0649,
+     0.0799,
+     0.0739,
+     0.7483
+    ],
+    "National Service": [
+     0.033,
+     0.0649,
+     0.0799,
+     0.0739,
+     0.7483
+    ]
+   }
+  }
+ },
+ "household_composition": {
+  "quality": "derived",
+  "source": "General Household Survey 2025, Residents in Resident Households by Living Arrangement, Age Group and Sex (SingStat M810891), for ages below 65; General Household Survey 2025, Residents Aged 65 Years and Over in Resident Households by Living Arrangement and Age Group (M810821), for 60-74 and 75+; Census of Population 2020, Resident Population Aged 15 Years and Over by Age Group, Marital Status, Sex and Residential Status (17466), for marital weights",
+  "compositions": [
+   "lives alone",
+   "lives with spouse only",
+   "lives with spouse and young children",
+   "lives with spouse and older children",
+   "lives with parents and siblings",
+   "lives with spouse, children and a parent",
+   "lives as a single parent with children",
+   "lives with an adult child's family",
+   "shares a flat with others"
+  ],
+  "by_marital_group_and_age_band": {
+   "married|18-29": [
+    0.0,
+    0.3895,
+    0.4338,
+    0.0,
+    0.0,
+    0.1767,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "single|18-29": [
+    0.0268,
+    0.0,
+    0.0,
+    0.0,
+    0.8773,
+    0.0,
+    0.0,
+    0.0,
+    0.0959
+   ],
+   "previously_married|18-29": [
+    0.009,
+    0.0,
+    0.0,
+    0.0,
+    0.294,
+    0.0,
+    0.6648,
+    0.0,
+    0.0321
+   ],
+   "married|30-44": [
+    0.0,
+    0.2198,
+    0.5062,
+    0.1265,
+    0.0,
+    0.1475,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "single|30-44": [
+    0.1668,
+    0.0,
+    0.0,
+    0.0,
+    0.7261,
+    0.0,
+    0.0,
+    0.0,
+    0.1071
+   ],
+   "previously_married|30-44": [
+    0.0877,
+    0.0,
+    0.0,
+    0.0,
+    0.3817,
+    0.0,
+    0.4743,
+    0.0,
+    0.0563
+   ],
+   "married|45-59": [
+    0.0,
+    0.1762,
+    0.1441,
+    0.5764,
+    0.0,
+    0.1034,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "single|45-59": [
+    0.4304,
+    0.0,
+    0.0,
+    0.0,
+    0.3828,
+    0.0,
+    0.0,
+    0.0,
+    0.1868
+   ],
+   "previously_married|45-59": [
+    0.1582,
+    0.0,
+    0.0,
+    0.0,
+    0.1407,
+    0.0,
+    0.6325,
+    0.0,
+    0.0686
+   ],
+   "married|60-74": [
+    0.0,
+    0.4071,
+    0.0,
+    0.5929,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "single|60-74": [
+    0.6496,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3504
+   ],
+   "previously_married|60-74": [
+    0.2717,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5817,
+    0.1466
+   ],
+   "married|75+": [
+    0.0,
+    0.5456,
+    0.0,
+    0.4544,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "single|75+": [
+    0.7531,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.2469
+   ],
+   "previously_married|75+": [
+    0.3261,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.567,
+    0.1069
+   ]
+  }
+ },
+ "household_size": {
+  "quality": "derived",
+  "source": "Census of Population 2020, Resident Households by Household Structure and Household Size (17480)",
+  "method": "Person-weighted size distribution of the matching Census household structure, limited to sizes the composition allows; 8 stands for 8 or more.",
+  "by_composition": {
+   "lives alone": {
+    "sizes": [
+     1
+    ],
+    "probs": [
+     1.0
+    ]
+   },
+   "lives with spouse only": {
+    "sizes": [
+     2
+    ],
+    "probs": [
+     1.0
+    ]
+   },
+   "lives with spouse and young children": {
+    "sizes": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.2819,
+     0.3718,
+     0.229,
+     0.0843,
+     0.024,
+     0.009
+    ]
+   },
+   "lives with spouse and older children": {
+    "sizes": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.2819,
+     0.3718,
+     0.229,
+     0.0843,
+     0.024,
+     0.009
+    ]
+   },
+   "lives with parents and siblings": {
+    "sizes": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.0471,
+     0.2686,
+     0.3543,
+     0.2182,
+     0.0803,
+     0.0229,
+     0.0086
+    ]
+   },
+   "lives as a single parent with children": {
+    "sizes": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.0471,
+     0.2686,
+     0.3543,
+     0.2182,
+     0.0803,
+     0.0229,
+     0.0086
+    ]
+   },
+   "lives with spouse, children and a parent": {
+    "sizes": [
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.1921,
+     0.3305,
+     0.2884,
+     0.133,
+     0.0559
+    ]
+   },
+   "lives with an adult child's family": {
+    "sizes": [
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.0452,
+     0.1834,
+     0.2953,
+     0.2637,
+     0.2123
+    ]
+   },
+   "shares a flat with others": {
+    "sizes": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "probs": [
+     0.622,
+     0.2183,
+     0.0878,
+     0.0419,
+     0.0247,
+     0.0043,
+     0.001
+    ]
+   }
+  }
+ },
+ "commute_mode": {
+  "quality": "table",
+  "source": "Census of Population 2020, Employed Residents Aged 15 Years and Over by Usual Mode of Transport to Work and (household income from work | planning area | age group | occupation | type of dwelling) (SingStat 17610, 17594, 17604, 17608, 17611)",
+  "caveat": "Census fieldwork ran in 2020 during COVID-19, so 'No Transport Required' (working from home or at the residence) is above its normal level.",
+  "modes": [
+   "MRT and bus",
+   "drives a car",
+   "rides a motorcycle",
+   "taxi or ride-hail",
+   "walks or cycles",
+   "works from home or rarely commutes"
+  ],
+  "by_income_band": [
+   [
+    0.6232,
+    0.0829,
+    0.0261,
+    0.013,
+    0.0244,
+    0.2305
+   ],
+   [
+    0.6589,
+    0.1167,
+    0.0447,
+    0.0223,
+    0.0221,
+    0.1352
+   ],
+   [
+    0.6478,
+    0.1589,
+    0.0498,
+    0.0256,
+    0.0177,
+    0.1002
+   ],
+   [
+    0.6253,
+    0.2112,
+    0.0396,
+    0.0318,
+    0.0129,
+    0.0792
+   ],
+   [
+    0.5152,
+    0.3591,
+    0.0167,
+    0.0413,
+    0.0101,
+    0.0576
+   ]
+  ]
+ },
+ "digital_comfort": {
+  "quality": "derived",
+  "source": "SingStat M920321 Individuals Smartphone Ownership by Age Group (IMDA), 2022; IMDA, Singapore Digital Society Report 2023, charts 7 to 9 (Singpass app use, mobile app payments in person, e-payment online), 2022; SMU ROSA, Digital literacy among older adults in Singapore (Tadai 2023): smartphone use 48% among residents aged 75 and over in 2021 (secondary anchor for the 75+ split)",
+  "method": "low = no smartphone (1 - ownership). high = share who use all of the Singpass app, in-person mobile payments and online e-payment, bounded above by the smallest of the three shares (nested adoption assumed). medium = the rest. Published age bands are 18-39, 40-59, 60+; 18-29 and 30-44 take 18-39 and 45-59 takes 40-59. The 60+ band is split into 60-74 and 75+ using Census 2020 population weights and the 2021 75+ ownership anchor, rescaled so the weighted 60+ ownership matches 2022. The ratio high/ownership among 60+ is applied to both.",
+  "levels": [
+   "low",
+   "medium",
+   "high"
+  ],
+  "by_age_band": {
+   "18-29": [
+    0.0009,
+    0.1391,
+    0.86
+   ],
+   "30-44": [
+    0.0009,
+    0.1391,
+    0.86
+   ],
+   "45-59": [
+    0.0038,
+    0.1362,
+    0.86
+   ],
+   "60-74": [
+    0.0063,
+    0.2606,
+    0.7331
+   ],
+   "75+": [
+    0.4216,
+    0.1517,
+    0.4267
+   ]
+  }
+ },
+ "dwelling_national_mix": {
+  "quality": "table",
+  "source": "Census of Population 2020, Resident Population by Planning Area/Subzone of Residence and Type of Dwelling (SingStat 17562)",
+  "values": {
+   "HDB 1-2 room flat": 0.0442,
+   "HDB 3-room flat": 0.1435,
+   "HDB 4-room flat": 0.3338,
+   "HDB 5-room or executive flat": 0.2648,
+   "condominium or private apartment": 0.1516,
+   "landed house": 0.0621
+  }
+ }
+}

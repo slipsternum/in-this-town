@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene harness</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 13px Inter, system-ui, sans-serif; }
+  #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  #c { width: 100%; height: 100%; display: block; }
+  #hud { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 5; }
+  #hud button { background: rgba(20,22,28,0.75); color: #eee; border: 1px solid #555; border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+  #info { position: absolute; right: 10px; top: 10px; background: rgba(20,22,28,0.7); padding: 6px 9px; border-radius: 6px; z-index: 5; white-space: pre; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas>
+  <div id="hud"><button data-cam="wide">Wide</button><button data-cam="crowd">Crowd</button><button data-cam="pair">Pair</button><button data-cam="notice">Notice</button><button id="replay">Replay</button></div>
+  <div id="info"></div>
+</div>
+<script type="module">
+// Dev harness: ?bub=A|B|C&safe=480&log=base_n40|base_n150|rerun_n40|rerun_n150&quality=auto|high|medium|low&t=<seek seconds>&cam=wide&ui=0
+// &animate=0 (no walk cycles or gestures), &tod=, &weather=, &vignette=ball_game, &zones=0 (ignore stakes)
+// Timeline: crowd at 0 s, reactions in draw order over 20 s from 1 s, themes at 22.5 s, shift (reruns) at 27 s.
+import { createScene, STANCE_COLOURS } from './scene/index.js';
+const Q = new URLSearchParams(location.search);
+const name = Q.get('log') || 'base_n40';
+// samples: the app's copies (served with web/), else the repo's samples folder
+const log = await (async () => { for (const u of [`./app/samples/${name}.json`, `../samples/${name}.json`]) { const r = await fetch(u); if (r.ok) return r.json(); } throw new Error('sample not found: ' + name); })();
+if (Q.get('ui') === '0') { document.getElementById('hud').classList.add('hide'); document.getElementById('info').classList.add('hide'); }
+const canvas = document.getElementById('c');
+// &bub=A|B|C picks the overlay style; &safe=<px> reserves a right-hand panel (drawn as a glass slab) and passes it as the inset
+const safeRight = +(Q.get('safe') || 0);
+if (safeRight) { const pnl = document.createElement('div'); pnl.style.cssText = `position:absolute;top:0;right:0;bottom:0;width:${safeRight}px;z-index:4;background:rgba(255,255,255,0.55);backdrop-filter:blur(18px);border-left:1px solid rgba(255,255,255,0.7)`; document.getElementById('stage').appendChild(pnl); }
+const scene = await createScene(canvas, { place: Q.get('place') || 'court', maxPeople: log.residents.length, quality: Q.get('quality') || 'auto', animate: Q.get('animate') !== '0', overlay: document.getElementById('stage'), bubbleStyle: Q.get('bub') || 'C', inset: { right: safeRight } });
+window.__scene = scene;
+
+// &n=<count> keeps the first n residents and recounts the themes over them
+const residents = Q.get('n') ? log.residents.slice(0, +Q.get('n')) : log.residents;
+if (Q.get('n') && log.analysis && log.analysis.themes) {
+  const ids = new Set(residents.map(r => r.id));
+  log.analysis.themes = log.analysis.themes.map(t => ({ ...t, count: residents.filter(r => r.theme_id === t.id).length })).filter(t => t.count > 0 && ids.has(t.quote_resident_id) || t.count > 2);
+}
+const events = [];
+// setting: stake zones from the brief's stakes (a dev guess by id: play/use -> at_the_place, beside/near ->
+// lives_beside), time of day, weather and vignette from the query (?tod=evening&weather=rain&vignette=ball_game)
+const stakeZones = {};
+for (const st of (log.brief && log.brief.stakes) || []) stakeZones[st.id] = /beside|near|next/.test(st.id) ? 'lives_beside' : /play|use|user|at_/.test(st.id) ? 'at_the_place' : 'passing_through';
+const setting = { place: 'court', time_of_day: Q.get('tod') || 'day', weather: Q.get('weather') || 'clear', vignette: Q.get('vignette') || 'none', stake_zones: Q.get('zones') === '0' ? {} : stakeZones };
+window.__setting = setting;
+events.push({ t: 0, fn: () => scene.setSetting && scene.setSetting(setting) });
+events.push({ t: 0, fn: () => scene.setCrowd(residents.map(r => ({ ...r, stance: null, reaction: null, confused_by: null, theme_id: null, status: 'pending' }))) });
+const done = residents.filter(r => r.status === 'done');
+done.forEach((r, i) => events.push({ t: 1 + (i / Math.max(1, done.length)) * 20, fn: () => scene.setReaction(r) }));
+if (log.analysis && log.analysis.themes) {
+  const map = Object.fromEntries(residents.filter(r => r.theme_id).map(r => [r.id, r.theme_id]));
+  events.push({ t: 22.5, fn: () => scene.setThemes(log.analysis.themes, map) });
+}
+// &grp=<seconds> switches to grouping by reason at that time (and &grpback=<seconds> back to stake)
+if (Q.get('grp')) events.push({ t: +Q.get('grp'), fn: () => scene.setGrouping('reason') });
+if (Q.get('grpback')) events.push({ t: +Q.get('grpback'), fn: () => scene.setGrouping('stake') });
+{
+  const seg = document.createElement('div'); seg.style.cssText = 'display:flex;gap:0;margin-left:12px';
+  for (const [m, label] of [['stake', 'By Stake'], ['reason', 'By Reason']]) { const b = document.createElement('button'); b.textContent = label; b.dataset.grp = m; b.onclick = () => scene.setGrouping(m); seg.appendChild(b); }
+  document.getElementById('hud').appendChild(seg);
+  const sync = () => seg.querySelectorAll('button').forEach(b => { const on = scene.grouping.mode === b.dataset.grp; b.style.background = on ? '#eee' : ''; b.style.color = on ? '#111' : ''; b.disabled = !scene.grouping.available; });
+  scene.on('groupingavailable', sync); scene.on('grouping', e => { sync(); window.__grouping = e; }); sync();
+}
+if (log.compare && log.compare.moves) events.push({ t: 27, fn: () => scene.showShift(log.compare.moves) });
+const camPlan = (Q.get('cams') || '').split(',').filter(Boolean).map(s => { const [c, t] = s.split('@'); return { t: +t, fn: () => scene.setCamera(c) }; });
+const all = events.concat(camPlan).sort((a, b) => a.t - b.t);
+
+// seek: fire every event up to t at its own time, then render at t
+window.__seek = (t, cam) => {
+  for (const e of all) if (e.t <= t) { scene.advanceClock(e.t); e.fn(); }
+  if (cam) { scene.advanceClock(Math.max(0, t - 3)); scene.setCamera(cam); }
+  if (Q.get('focus')) { const th = log.analysis && log.analysis.themes && log.analysis.themes[+Q.get('focus') - 1]; scene.advanceClock(Math.max(0, t - 2.5)); scene.focus(th ? th.quote_resident_id : residents[0].id); }
+  scene.setTime(t);
+  return scene.stats();
+};
+// live replay on the internal clock
+let timers = [];
+function replay() {
+  timers.forEach(clearTimeout); timers = [];
+  const t0 = performance.now();
+  for (const e of all) timers.push(setTimeout(e.fn, e.t * 1000));
+}
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => scene.setCamera(b.dataset.cam));
+document.getElementById('replay').onclick = replay;
+scene.on('select', id => { scene.focus(id); });
+const info = document.getElementById('info');
+setInterval(() => { const s = scene.stats(); info.textContent = `${name}  ${s.quality}  people ${s.people}/${s.built}\ncalls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k  cpu ${s.frameMs} ms`; }, 500);
+if (Q.has('t')) { window.__stats = window.__seek(+Q.get('t'), Q.get('cam')); window.__done = true; }
+else { replay(); window.__done = true; }
+</script>
+</body>
+</html>

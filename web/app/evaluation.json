@@ -1,0 +1,374 @@
+{
+  "cases": [
+    {
+      "title": "Sengkang Town Council bans pickleball at most estate courts and limits play to 10am-7.30pm at nine",
+      "source_note": "Counts are one coder's stance and theme codes of public online comments and news vox pops; no comment text is stored here.",
+      "real": {
+        "n": 17,
+        "support": 0.5882352941176471,
+        "neutral": 0.23529411764705882,
+        "oppose": 0.17647058823529413
+      },
+      "simulated": {
+        "n": 150,
+        "support": 0.24,
+        "neutral": 0.7066666666666667,
+        "oppose": 0.05333333333333334,
+        "ci": {
+          "support": [
+            0.16666666666666666,
+            0.31333333333333335
+          ],
+          "neutral": [
+            0.6333333333333333,
+            0.7733333333333333
+          ],
+          "oppose": [
+            0.02,
+            0.09333333333333334
+          ]
+        }
+      },
+      "simulated_affected": {
+        "n": 44,
+        "support": 0.7727272727272727,
+        "neutral": 0.045454545454545456,
+        "oppose": 0.18181818181818182,
+        "ci": {
+          "support": [
+            0.6363636363636364,
+            0.8863636363636364
+          ],
+          "neutral": [
+            0.0,
+            0.11363636363636363
+          ],
+          "oppose": [
+            0.06818181818181818,
+            0.29545454545454547
+          ]
+        }
+      },
+      "theme_overlap": [
+        {
+          "real_theme": "noise relief",
+          "matched_sim_theme": "Quieter environment for rest"
+        },
+        {
+          "real_theme": "town council responsiveness",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "ban too strict",
+          "matched_sim_theme": "restricted playing hours and courts"
+        },
+        {
+          "real_theme": "need more courts",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "players admit noise",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "consideration for neighbours",
+          "matched_sim_theme": "Clear guidelines reduce neighborhood friction"
+        },
+        {
+          "real_theme": "consultation doubts",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "stricter rules wanted",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "shift workers' sleep",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "indoor courts instead",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "transparent process",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "other sports parity",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "alternative venues",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "multi-use court design",
+          "matched_sim_theme": null
+        }
+      ],
+      "notes": "The real reactions are online comments and news vox pops: people choose to comment, so they are not a sample of residents and often skew towards those with strong feelings. The number of coded reactions is small, so the real shares are rough. The stance and theme codes are one coder's judgement. The simulated crowd is synthetic residents answering from a card, not a measurement of anyone. Read the table as a sanity check on direction and themes, not as an accuracy score. The simulated crowd was drawn from Sengkang only. Theme matches were made by one reader comparing the two theme lists, not computed.",
+      "verdict": "Agrees in direction among the people the change touches. Real commenters were 59% in support and 18% against; simulated residents with a stake (living beside a court, or playing) were 77% in support and 18% against. Across all simulated residents 71% are neutral, because most neither live beside a court nor play, and such people rarely comment."
+    },
+    {
+      "title": "SMRT trial asks commuters to stand on both sides of escalators at City Hall and Raffles Place",
+      "source_note": "Counts are one coder's stance and theme codes of public online comments and news vox pops; no comment text is stored here.",
+      "real": {
+        "n": 30,
+        "support": 0.16666666666666666,
+        "neutral": 0.2,
+        "oppose": 0.6333333333333333
+      },
+      "simulated": {
+        "n": 150,
+        "support": 0.36666666666666664,
+        "neutral": 0.54,
+        "oppose": 0.09333333333333334,
+        "ci": {
+          "support": [
+            0.2866666666666667,
+            0.44666666666666666
+          ],
+          "neutral": [
+            0.46,
+            0.62
+          ],
+          "oppose": [
+            0.04666666666666667,
+            0.14
+          ]
+        }
+      },
+      "simulated_affected": {
+        "n": 87,
+        "support": 0.27586206896551724,
+        "neutral": 0.5747126436781609,
+        "oppose": 0.14942528735632185,
+        "ci": {
+          "support": [
+            0.1839080459770115,
+            0.367816091954023
+          ],
+          "neutral": [
+            0.47126436781609193,
+            0.6781609195402298
+          ],
+          "oppose": [
+            0.08045977011494253,
+            0.22988505747126436
+          ]
+        }
+      },
+      "theme_overlap": [
+        {
+          "real_theme": "keep right for walking",
+          "matched_sim_theme": "slows down walking on escalators"
+        },
+        {
+          "real_theme": "use stairs instead",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "local habit identity",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "blocked by slower riders",
+          "matched_sim_theme": "slows down walking on escalators"
+        },
+        {
+          "real_theme": "overseas precedent",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "walking unsafe",
+          "matched_sim_theme": "improves commuter safety"
+        },
+        {
+          "real_theme": "wasted trial",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "capacity gain",
+          "matched_sim_theme": "improves commuter safety"
+        },
+        {
+          "real_theme": "mixed signals confusion",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "conflict between commuters",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "organised resistance",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "avoid escalator",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "slower for those in a hurry",
+          "matched_sim_theme": "slows down walking on escalators"
+        },
+        {
+          "real_theme": "no clear results",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "wear alternatives",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "choice of speed",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "habit is efficient",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "commute deadline",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "rule or suggestion",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "signage ignored",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "compliance depends on few",
+          "matched_sim_theme": null
+        }
+      ],
+      "notes": "The real reactions are online comments and news vox pops: people choose to comment, so they are not a sample of residents and often skew towards those with strong feelings. The number of coded reactions is small, so the real shares are rough. The stance and theme codes are one coder's judgement. The simulated crowd is synthetic residents answering from a card, not a measurement of anyone. Read the table as a sanity check on direction and themes, not as an accuracy score. Theme matches were made by one reader comparing the two theme lists, not computed.",
+      "verdict": "Disagrees. Real commenters were 63% against; the simulated crowd was 9% against, and 15% among residents with a stake. The simulation finds the same reasons (walking is slowed for people in a hurry; safety and capacity) but underestimates how strongly people object to a change of habit, and who chooses to comment."
+    },
+    {
+      "title": "Public Transport Council raises bus and MRT fares by 7.0% from 26 December 2026",
+      "source_note": "Counts are one coder's stance and theme codes of public online comments; no comment text is stored here. The threads carry heavy political content, which was excluded from coding; most supportive comments came from a cross-border commuter group.",
+      "real": {
+        "n": 20,
+        "support": 0.15,
+        "neutral": 0.2,
+        "oppose": 0.65
+      },
+      "simulated": {
+        "n": 150,
+        "support": 0.15333333333333332,
+        "neutral": 0.7866666666666666,
+        "oppose": 0.06,
+        "ci": {
+          "support": [
+            0.09333333333333334,
+            0.21333333333333335
+          ],
+          "neutral": [
+            0.72,
+            0.8466666666666667
+          ],
+          "oppose": [
+            0.02666666666666667,
+            0.1
+          ]
+        }
+      },
+      "simulated_affected": {
+        "n": 103,
+        "support": 0.1262135922330097,
+        "neutral": 0.7961165048543689,
+        "oppose": 0.07766990291262135,
+        "ci": {
+          "support": [
+            0.06796116504854369,
+            0.1941747572815534
+          ],
+          "neutral": [
+            0.7087378640776699,
+            0.8640776699029126
+          ],
+          "oppose": [
+            0.02912621359223301,
+            0.1262135922330097
+          ]
+        }
+      },
+      "theme_overlap": [
+        {
+          "real_theme": "no reversal if costs fall",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "justification doubted",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "service not improving",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "no alternative to transit",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "accountability",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "short trips hit harder",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "fares only go up",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "out of touch",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "cost of living squeeze",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "link to officials' pay",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "wages versus fares",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "adapt behaviour",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "monthly impact estimate",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "budget for it",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "service quality justifies",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "fares still affordable",
+          "matched_sim_theme": null
+        },
+        {
+          "real_theme": "subsidy context",
+          "matched_sim_theme": null
+        }
+      ],
+      "notes": "The real reactions are online comments and news vox pops: people choose to comment, so they are not a sample of residents and often skew towards those with strong feelings. The number of coded reactions is small, so the real shares are rough. The stance and theme codes are one coder's judgement. The simulated crowd is synthetic residents answering from a card, not a measurement of anyone. Read the table as a sanity check on direction and themes, not as an accuracy score. Theme matches were made by one reader comparing the two theme lists, not computed.",
+      "verdict": "Disagrees on stance. Real commenters were 65% against and 15% in support; the simulated crowd was 6% against and 79% neutral, and 8% against among residents with a stake. Most simulated residents take a small, partly offset rise (monthly passes unchanged, vouchers up) as unremarkable, where the people who comment object to fares rising at all. The support share matches (15% in both). The simulation flagged the unexplained \"quantum\" and percentage figures; real commenters doubted the justification, but their confusion was not coded, so that is not counted as a match."
+    }
+  ]
+}

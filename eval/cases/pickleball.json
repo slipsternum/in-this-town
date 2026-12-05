@@ -1,0 +1,104 @@
+{
+  "id": "sktc-pickleball",
+  "title": "Sengkang Town Council bans pickleball at most estate courts and limits play to 10am-7.30pm at nine",
+  "sender_type": "town council",
+  "date": "2026-10-21",
+  "source_urls": [
+    "https://www.straitstimes.com/singapore/pickleball-to-be-limited-to-9-courts-under-sengkang-town-council-after-residents-survey",
+    "https://mothership.sg/2026/10/sengkang-tc-pickleball-ban",
+    "https://www.instagram.com/p/Devl1JvAcET",
+    "https://www.instagram.com/p/DeUBZwyms58",
+    "https://www.facebook.com/stompsingapore/posts/the-resident-said-the-issue-has-been-ongoing-since-2023-with-the-noise-affecting/1604348338400558",
+    "https://news.nestia.com/detail/Sengkang-Town-Council-bans-pickleball-on-certain-courts-too-close-to-residential-units/14200988",
+    "https://www.reddit.com/r/singapore/comments/1xd6byt/pickleball_to_be_limited_to_9_courts_under"
+  ],
+  "n_coded": 17,
+  "stance_counts": {
+    "support": 10,
+    "neutral": 4,
+    "oppose": 3
+  },
+  "themes": [
+    {
+      "label": "noise relief",
+      "count": 3
+    },
+    {
+      "label": "town council responsiveness",
+      "count": 2
+    },
+    {
+      "label": "ban too strict",
+      "count": 1
+    },
+    {
+      "label": "need more courts",
+      "count": 1
+    },
+    {
+      "label": "players admit noise",
+      "count": 1
+    },
+    {
+      "label": "consideration for neighbours",
+      "count": 1
+    },
+    {
+      "label": "consultation doubts",
+      "count": 1
+    },
+    {
+      "label": "stricter rules wanted",
+      "count": 1
+    },
+    {
+      "label": "shift workers' sleep",
+      "count": 1
+    },
+    {
+      "label": "indoor courts instead",
+      "count": 1
+    },
+    {
+      "label": "transparent process",
+      "count": 1
+    },
+    {
+      "label": "other sports parity",
+      "count": 1
+    },
+    {
+      "label": "alternative venues",
+      "count": 1
+    },
+    {
+      "label": "multi-use court design",
+      "count": 1
+    }
+  ],
+  "announcement": "After reviewing your feedback from our pickleball survey, the Town Council has come up with a set of guidelines that take into account the different, and sometimes divisive, preferences and lifestyles of our residents. Through these new measures, we hope to support residents who enjoy an active lifestyle, while also respecting the needs of those who value a quieter environment for rest and recuperation. From 1 November, pickleball is allowed only at nine approved multipurpose courts, between 10am and 7.30pm. At all other courts, pickleball lines will be removed and signs put up.",
+  "suggested_request": {
+    "text": "After reviewing your feedback from our pickleball survey, the Town Council has come up with a set of guidelines that take into account the different, and sometimes divisive, preferences and lifestyles of our residents. Through these new measures, we hope to support residents who enjoy an active lifestyle, while also respecting the needs of those who value a quieter environment for rest and recuperation. From 1 November, pickleball is allowed only at nine approved multipurpose courts, between 10am and 7.30pm. At all other courts, pickleball lines will be removed and signs put up.",
+    "n": 150,
+    "areas": [
+      "Sengkang"
+    ],
+    "stakes": [
+      {
+        "id": "lives_beside_court",
+        "statement_true": "Their block is directly beside one of the affected courts; they hear play from their flat.",
+        "statement_false": "Their block is not near any of the courts.",
+        "share": 0.2,
+        "note": "Assumed: the courts sit beside a minority of blocks. Not from the survey."
+      },
+      {
+        "id": "plays_pickleball",
+        "statement_true": "They play pickleball at the estate courts.",
+        "statement_false": "They do not play pickleball.",
+        "share": 0.32,
+        "note": "The town council's own resident survey reported 32.2% of respondents as players."
+      }
+    ]
+  },
+  "source_note": "Counts are one coder's stance and theme codes of public online comments and news vox pops; no comment text is stored here."
+}

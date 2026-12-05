@@ -1,0 +1,9 @@
+{
+  "headline": "Opinion is split; the missing reason and the app requirement drive opposition.",
+  "what_is_unclear": ["What happens to urgent cases"],
+  "reason_comment": "The message gives no reason, and several residents said so.",
+  "rewrite_suggestions": [
+    {"suggestion": "State why walk-ins end and what urgent patients should do.", "evidence": "Most opposing residents cite the missing reason.", "theme_id": "t1"},
+    {"suggestion": "Name a phone booking route for people who do not use apps.", "evidence": "Residents cite elderly relatives.", "theme_id": "no_such_theme"}
+  ]
+}

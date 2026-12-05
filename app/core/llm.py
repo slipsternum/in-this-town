@@ -1,0 +1,118 @@
+"""Provider-agnostic model client: schema validation, retries with backoff, per-call cache, per-run cost cap."""
+
+import asyncio
+import hashlib
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Optional
+
+from pydantic import BaseModel, ValidationError
+
+from . import logging as telemetry
+from .cost import Budget
+from .providers import LLMRequest, Provider, ProviderError
+from .retry import wait_seconds
+
+
+
+
+class LLMError(Exception):
+    pass
+
+
+class ResponseCache:
+    """Raw provider responses keyed by request, in memory and optionally on disk."""
+
+    def __init__(self, directory: Optional[Path] = None):
+        self.mem: dict[str, dict] = {}
+        self.dir = directory
+        if directory:
+            directory.mkdir(parents=True, exist_ok=True)
+
+    def get(self, key: str) -> Optional[dict]:
+        if key in self.mem:
+            return self.mem[key]
+        if self.dir and (self.dir / f"{key}.json").exists():
+            self.mem[key] = json.loads((self.dir / f"{key}.json").read_text())
+            return self.mem[key]
+        return None
+
+    def put(self, key: str, value: dict) -> None:
+        self.mem[key] = value
+        if self.dir:
+            (self.dir / f"{key}.json").write_text(json.dumps(value))
+
+
+@dataclass
+class CallResult:
+    parsed: BaseModel
+    cost_usd: float
+    prompt_tokens: int
+    completion_tokens: int
+    latency_s: float
+    cached: bool
+    attempts: int
+
+
+class LLMClient:
+    def __init__(self, provider: Provider, cache: ResponseCache, budget: Budget, concurrency: int, retries: int):
+        self.provider = provider
+        self.cache = cache
+        self.budget = budget
+        self.sem = asyncio.Semaphore(concurrency)
+        self.retries = retries
+
+    def _key(self, req: LLMRequest) -> str:
+        img = hashlib.sha256(req.image[0]).hexdigest() if req.image else ""
+        raw = json.dumps([self.provider.name, req.model, req.system, req.user, req.schema.__name__, img, req.temperature, req.max_tokens, req.strong])
+        return hashlib.sha256(raw.encode()).hexdigest()
+
+    async def call(self, stage: str, req: LLMRequest, **tags) -> CallResult:
+        key = self._key(req)
+        hit = self.cache.get(key)
+        if hit:
+            try:
+                parsed = req.schema.model_validate_json(hit["text"])
+                return CallResult(parsed, 0.0, hit["prompt_tokens"], hit["completion_tokens"], 0.0, True, 0)
+            except ValidationError:
+                pass
+        async with self.sem:
+            spent = 0.0
+            last = "unknown error"
+            for attempt in range(self.retries + 1):
+                self.budget.check()
+                t0 = time.perf_counter()
+                with telemetry.span("model call {stage}", stage=stage, model=req.model, provider=self.provider.name, attempt=attempt, **tags):
+                    try:
+                        res = await self.provider.generate(req)
+                    except ProviderError as e:
+                        last = str(e)
+                        if not e.retryable or attempt == self.retries:
+                            raise LLMError(last) from e
+                        await asyncio.sleep(wait_seconds(attempt, e.retry_after))
+                        continue
+                latency = time.perf_counter() - t0
+                cost = res.cost_usd or 0.0
+                self.budget.add(cost)
+                spent += cost
+                try:
+                    parsed = req.schema.model_validate_json(res.text)
+                except ValidationError as e:
+                    last = f"invalid output: {str(e.errors()[0]['msg'])[:120]}"
+                    await asyncio.sleep(0.5)
+                    continue
+                self.cache.put(key, {"text": res.text, "prompt_tokens": res.prompt_tokens, "completion_tokens": res.completion_tokens})
+                return CallResult(parsed, spent, res.prompt_tokens, res.completion_tokens, latency, False, attempt + 1)
+            raise LLMError(last)
+
+    async def embed(self, texts: list[str], model: str):
+        self.budget.check()
+        async with self.sem:
+            try:
+                res = await self.provider.embed(texts, model)
+            except ProviderError as e:
+                raise LLMError(str(e)) from e
+        self.budget.add(res.cost_usd or 0.0)
+        return res

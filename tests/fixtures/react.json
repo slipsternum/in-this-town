@@ -1,0 +1,13 @@
+{
+  "responses": [
+    {"stance": "support", "reaction": "Fine by me, I book on my phone anyway.", "main_reason": "already uses apps", "would_do": "book through the app", "confused_by": null},
+    {"stance": "oppose", "reaction": "Why must I use an app just to see a doctor? My mother cannot manage that.", "main_reason": "hard for elderly relatives", "would_do": "call the clinic and complain", "confused_by": "what happens to urgent cases"},
+    {"stance": "neutral", "reaction": "Okay, I will see how it goes once it starts.", "main_reason": "no strong view", "would_do": "wait and see", "confused_by": null},
+    {"stance": "oppose", "reaction": "No reason given, so I assume it is to save them money.", "main_reason": "no reason given", "would_do": "look for another clinic", "confused_by": "why walk-ins end"},
+    {"stance": "support", "reaction": "Shorter queues would be good.", "main_reason": "shorter queues", "would_do": "download the app", "confused_by": null},
+    {"stance": "neutral", "reaction": "Depends on whether the app is easy to use.", "main_reason": "depends on the app", "would_do": "try the app once", "confused_by": "booking fee"}
+  ],
+  "rules": [
+    {"contains": "because the queues", "response": {"stance": "support", "reaction": "Understood, the queues were always long, so this makes sense.", "main_reason": "queues were long", "would_do": "book ahead", "confused_by": null}}
+  ]
+}

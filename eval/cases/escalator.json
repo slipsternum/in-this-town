@@ -1,0 +1,133 @@
+{
+  "id": "smrt-escalator-trial",
+  "title": "SMRT trial asks commuters to stand on both sides of escalators at City Hall and Raffles Place",
+  "sender_type": "transport operator",
+  "date": "2026-10-29 (trial start; signs first reported 2026-11-05/06; end announced 2026-12-01)",
+  "source_urls": [
+    "https://www.straitstimes.com/singapore/stand-on-either-side-of-the-escalator-signs-spotted-at-city-hall-mrt-station",
+    "https://www.channelnewsasia.com/singapore/smrt-escalator-stand-both-sides-trial-6532751",
+    "https://www.straitstimes.com/singapore/smrt-concludes-month-long-escalator-safety-trial-at-two-mrt-stations",
+    "https://www.zaobao.com.sg/en/news/singapore/smrt-ends-trial-standing-both-sides-escalators-stressing-passenger-safety",
+    "https://www.instagram.com/p/DgZqglbGRcX",
+    "https://www.instagram.com/reel/DfjhcWJjpoR",
+    "https://www.facebook.com/groups/241334665933289/posts/29528148280158539",
+    "https://www.facebook.com/sgsalesdeal/videos/smrt-message-for-commuters-at-city-hall-mrt-stn-going-upwards-to-raffles-city-sh/1666123811854953",
+    "https://www.reddit.com/r/singapore/comments/1xp5t21/stand_on_either_side_of_the_escalator_signs",
+    "https://www.reddit.com/r/SMRTRabak/comments/1xpvp4c/thoughts_on_this_standing_on_both_sides_of"
+  ],
+  "n_coded": 30,
+  "stance_counts": {
+    "support": 5,
+    "neutral": 6,
+    "oppose": 19
+  },
+  "themes": [
+    {
+      "label": "keep right for walking",
+      "count": 3
+    },
+    {
+      "label": "use stairs instead",
+      "count": 2
+    },
+    {
+      "label": "local habit identity",
+      "count": 2
+    },
+    {
+      "label": "blocked by slower riders",
+      "count": 2
+    },
+    {
+      "label": "overseas precedent",
+      "count": 2
+    },
+    {
+      "label": "walking unsafe",
+      "count": 2
+    },
+    {
+      "label": "wasted trial",
+      "count": 2
+    },
+    {
+      "label": "capacity gain",
+      "count": 2
+    },
+    {
+      "label": "mixed signals confusion",
+      "count": 1
+    },
+    {
+      "label": "conflict between commuters",
+      "count": 1
+    },
+    {
+      "label": "organised resistance",
+      "count": 1
+    },
+    {
+      "label": "avoid escalator",
+      "count": 1
+    },
+    {
+      "label": "slower for those in a hurry",
+      "count": 1
+    },
+    {
+      "label": "no clear results",
+      "count": 1
+    },
+    {
+      "label": "wear alternatives",
+      "count": 1
+    },
+    {
+      "label": "choice of speed",
+      "count": 1
+    },
+    {
+      "label": "habit is efficient",
+      "count": 1
+    },
+    {
+      "label": "commute deadline",
+      "count": 1
+    },
+    {
+      "label": "rule or suggestion",
+      "count": 1
+    },
+    {
+      "label": "signage ignored",
+      "count": 1
+    },
+    {
+      "label": "compliance depends on few",
+      "count": 1
+    }
+  ],
+  "announcement": "Share A Step, Ease The Flow. Stand on either side of the escalator. Attention, please. Please stand on both sides of the escalator, and hold on to the handrail. This is a trial to enhance commuter safety on the escalators and to assess if this would be a more effective use of escalator capacity. The trial runs at City Hall and Raffles Place stations from 29 October for a month.",
+  "suggested_request": {
+    "text": "Share A Step, Ease The Flow. Stand on either side of the escalator. Attention, please. Please stand on both sides of the escalator, and hold on to the handrail. This is a trial to enhance commuter safety on the escalators and to assess if this would be a more effective use of escalator capacity. The trial runs at City Hall and Raffles Place stations from 29 October for a month.",
+    "n": 150,
+    "scope": "destination",
+    "stakes": [
+      {
+        "id": "rides_city_hall_or_raffles_place",
+        "statement_true": "They ride the escalators at City Hall or Raffles Place station on most working days.",
+        "statement_false": "They do not use those two stations regularly.",
+        "share": 0.15,
+        "note": "Assumed: a minority of residents commute through the two trial stations."
+      },
+      {
+        "id": "walks_escalators_when_rushed",
+        "statement_true": "They usually walk up the escalator rather than stand when they are in a hurry.",
+        "statement_false": "They usually stand on escalators.",
+        "share": 0.5,
+        "note": "Assumed: stand left, walk right is common practice."
+      }
+    ]
+  },
+  "source_note": "Counts are one coder's stance and theme codes of public online comments and news vox pops; no comment text is stored here."
+}

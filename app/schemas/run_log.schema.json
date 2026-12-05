@@ -1,0 +1,1975 @@
+{
+  "$defs": {
+    "Analysis": {
+      "properties": {
+        "n_reacted": {
+          "title": "N Reacted",
+          "type": "integer"
+        },
+        "n_failed": {
+          "title": "N Failed",
+          "type": "integer"
+        },
+        "stance": {
+          "$ref": "#/$defs/StanceShares"
+        },
+        "affected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StanceShares"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Stance over residents with at least one true stake; null when the brief has no stakes."
+        },
+        "confusion": {
+          "$ref": "#/$defs/Confusion"
+        },
+        "themes": {
+          "items": {
+            "$ref": "#/$defs/Theme"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "breakdowns": {
+          "items": {
+            "$ref": "#/$defs/Breakdown"
+          },
+          "title": "Breakdowns",
+          "type": "array"
+        },
+        "theme_method": {
+          "enum": [
+            "tfidf_kmeans",
+            "embedding_kmeans"
+          ],
+          "title": "Theme Method",
+          "type": "string"
+        },
+        "embedding_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Embedding model used for themes; null for tfidf_kmeans.",
+          "title": "Embedding Model"
+        }
+      },
+      "required": [
+        "n_reacted",
+        "n_failed",
+        "stance",
+        "affected",
+        "confusion",
+        "themes",
+        "breakdowns",
+        "theme_method",
+        "embedding_model"
+      ],
+      "title": "Analysis",
+      "type": "object"
+    },
+    "Breakdown": {
+      "properties": {
+        "dimension": {
+          "title": "Dimension",
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/BreakdownGroup"
+          },
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimension",
+        "groups"
+      ],
+      "title": "Breakdown",
+      "type": "object"
+    },
+    "BreakdownGroup": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "support": {
+          "title": "Support",
+          "type": "number"
+        },
+        "neutral": {
+          "title": "Neutral",
+          "type": "number"
+        },
+        "oppose": {
+          "title": "Oppose",
+          "type": "number"
+        },
+        "confused_rate": {
+          "title": "Confused Rate",
+          "type": "number"
+        },
+        "small": {
+          "description": "True when n is under 8; read the shares as anecdote.",
+          "title": "Small",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value",
+        "n",
+        "support",
+        "neutral",
+        "oppose",
+        "confused_rate",
+        "small"
+      ],
+      "title": "BreakdownGroup",
+      "type": "object"
+    },
+    "Brief": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "description": "Two plain sentences saying what the message tells people.",
+          "title": "Summary",
+          "type": "string"
+        },
+        "message_text": {
+          "description": "The full text of the message, verbatim; for an image, the text read from it.",
+          "title": "Message Text",
+          "type": "string"
+        },
+        "what_changes": {
+          "title": "What Changes",
+          "type": "string"
+        },
+        "for_whom": {
+          "title": "For Whom",
+          "type": "string"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When it starts, as the message states it, or null.",
+          "title": "Effective From"
+        },
+        "stated_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The reason the message gives for the change, or null if it gives none.",
+          "title": "Stated Reason"
+        },
+        "stated_help": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Help, concessions or alternatives the message states, or null.",
+          "title": "Stated Help"
+        },
+        "delivery_channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the message reaches people if the message or the sender's note says so (for example 'a notice at the lift lobby'), or null.",
+          "title": "Delivery Channel"
+        },
+        "facts": {
+          "description": "Every concrete fact the message states that could affect a person, at most 8.",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "ambiguities": {
+          "description": "Things in the message a reader could misread or could not tell, at most 5.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Ambiguities",
+          "type": "array"
+        },
+        "reach": {
+          "$ref": "#/$defs/Reach",
+          "description": "Who receives it: the whole country, or the named towns."
+        },
+        "stakes": {
+          "description": "Up to 4 yes/no facts about a person's own situation that decide how this change touches them; empty if none apply.",
+          "items": {
+            "$ref": "#/$defs/Stake"
+          },
+          "title": "Stakes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "message_text",
+        "what_changes",
+        "for_whom",
+        "effective_from",
+        "stated_reason",
+        "stated_help",
+        "delivery_channel",
+        "facts",
+        "ambiguities",
+        "reach",
+        "stakes"
+      ],
+      "title": "Brief",
+      "type": "object"
+    },
+    "Build": {
+      "properties": {
+        "height_m": {
+          "title": "Height M",
+          "type": "number"
+        },
+        "frame": {
+          "enum": [
+            "slim",
+            "medium",
+            "broad"
+          ],
+          "title": "Frame",
+          "type": "string"
+        }
+      },
+      "required": [
+        "height_m",
+        "frame"
+      ],
+      "title": "Build",
+      "type": "object"
+    },
+    "Circumstances": {
+      "properties": {
+        "household": {
+          "title": "Household",
+          "type": "string"
+        },
+        "household_size": {
+          "title": "Household Size",
+          "type": "integer"
+        },
+        "housing": {
+          "title": "Housing",
+          "type": "string"
+        },
+        "income_band": {
+          "title": "Income Band",
+          "type": "integer"
+        },
+        "income": {
+          "title": "Income",
+          "type": "string"
+        },
+        "commute": {
+          "title": "Commute",
+          "type": "string"
+        },
+        "cares_children": {
+          "title": "Cares Children",
+          "type": "boolean"
+        },
+        "cares_elder": {
+          "title": "Cares Elder",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "household",
+        "household_size",
+        "housing",
+        "income_band",
+        "income",
+        "commute",
+        "cares_children",
+        "cares_elder"
+      ],
+      "title": "Circumstances",
+      "type": "object"
+    },
+    "Clothing": {
+      "properties": {
+        "top": {
+          "title": "Top",
+          "type": "string"
+        },
+        "bottom": {
+          "title": "Bottom",
+          "type": "string"
+        },
+        "footwear": {
+          "title": "Footwear",
+          "type": "string"
+        },
+        "top_colour": {
+          "description": "Hex colour, for example #27344D.",
+          "title": "Top Colour",
+          "type": "string"
+        },
+        "bottom_colour": {
+          "title": "Bottom Colour",
+          "type": "string"
+        }
+      },
+      "required": [
+        "top",
+        "bottom",
+        "footwear",
+        "top_colour",
+        "bottom_colour"
+      ],
+      "title": "Clothing",
+      "type": "object"
+    },
+    "Compare": {
+      "properties": {
+        "previous_run_id": {
+          "title": "Previous Run Id",
+          "type": "string"
+        },
+        "n_paired": {
+          "title": "N Paired",
+          "type": "integer"
+        },
+        "transitions": {
+          "items": {
+            "$ref": "#/$defs/Transition"
+          },
+          "title": "Transitions",
+          "type": "array"
+        },
+        "toward_support": {
+          "title": "Toward Support",
+          "type": "integer"
+        },
+        "toward_oppose": {
+          "title": "Toward Oppose",
+          "type": "integer"
+        },
+        "unchanged": {
+          "title": "Unchanged",
+          "type": "integer"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/StanceChange"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "confusion_before": {
+          "title": "Confusion Before",
+          "type": "number"
+        },
+        "confusion_after": {
+          "title": "Confusion After",
+          "type": "number"
+        },
+        "flip_noise_band_points": {
+          "description": "Expected random wobble of a share difference at this n, from the measured per-resident flip rate.",
+          "title": "Flip Noise Band Points",
+          "type": "number"
+        },
+        "flip_rate_floor": {
+          "title": "Flip Rate Floor",
+          "type": "number"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "moves": {
+          "items": {
+            "$ref": "#/$defs/ResidentMove"
+          },
+          "title": "Moves",
+          "type": "array"
+        }
+      },
+      "required": [
+        "previous_run_id",
+        "n_paired",
+        "transitions",
+        "toward_support",
+        "toward_oppose",
+        "unchanged",
+        "changes",
+        "confusion_before",
+        "confusion_after",
+        "flip_noise_band_points",
+        "flip_rate_floor",
+        "statement",
+        "moves"
+      ],
+      "title": "Compare",
+      "type": "object"
+    },
+    "Confusion": {
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "rate": {
+          "title": "Rate",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "phrases": {
+          "items": {
+            "$ref": "#/$defs/PhraseCount"
+          },
+          "title": "Phrases",
+          "type": "array"
+        },
+        "examples": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "rate",
+        "ci_low",
+        "ci_high",
+        "phrases",
+        "examples"
+      ],
+      "title": "Confusion",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "Short name of the stated fact, for example 'Fare rise' or 'Last walk-in day'.",
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "description": "The fact exactly as the message states it.",
+          "title": "Value",
+          "type": "string"
+        },
+        "audience": {
+          "description": "Who the message says this fact applies to; 'everyone' if no group is named.",
+          "enum": [
+            "everyone",
+            "seniors_60plus",
+            "students",
+            "low_income_households",
+            "public_transport_users",
+            "car_or_motorcycle_users",
+            "parents_of_dependent_children",
+            "carers_of_elderly_relatives",
+            "working_adults",
+            "people_who_prefer_in_person_service",
+            "other"
+          ],
+          "title": "Audience",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The number, only if the fact is a quantity the message states; otherwise null.",
+          "title": "Amount"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "enum": [
+                "dollars",
+                "percent",
+                "days",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unit of amount, or null.",
+          "title": "Unit"
+        },
+        "per": {
+          "anyOf": [
+            {
+              "enum": [
+                "use",
+                "day",
+                "week",
+                "month",
+                "year",
+                "once"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How often the amount is charged or applies, or null.",
+          "title": "Per"
+        }
+      },
+      "required": [
+        "label",
+        "value",
+        "audience",
+        "amount",
+        "unit",
+        "per"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Findings": {
+      "properties": {
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "what_is_unclear": {
+          "items": {
+            "type": "string"
+          },
+          "title": "What Is Unclear",
+          "type": "array"
+        },
+        "reason_stated": {
+          "title": "Reason Stated",
+          "type": "boolean"
+        },
+        "reason_comment": {
+          "title": "Reason Comment",
+          "type": "string"
+        },
+        "rewrite_suggestions": {
+          "items": {
+            "$ref": "#/$defs/Suggestion"
+          },
+          "title": "Rewrite Suggestions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "headline",
+        "what_is_unclear",
+        "reason_stated",
+        "reason_comment",
+        "rewrite_suggestions"
+      ],
+      "title": "Findings",
+      "type": "object"
+    },
+    "PhraseCount": {
+      "properties": {
+        "phrase": {
+          "title": "Phrase",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "phrase",
+        "count"
+      ],
+      "title": "PhraseCount",
+      "type": "object"
+    },
+    "Reach": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "description": "'areas' for a residential-scale change tied to named towns; 'destination' for a place people travel to (business district, shopping street, interchange); otherwise 'national'.",
+          "enum": [
+            "national",
+            "areas",
+            "destination"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "planning_areas": {
+          "description": "Planning areas from the allowed list when scope is 'areas'; empty otherwise.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Planning Areas",
+          "type": "array"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Short text naming the destination when scope is 'destination'; otherwise null.",
+          "title": "Place"
+        },
+        "basis": {
+          "description": "A short phrase quoting what the scope relied on.",
+          "title": "Basis",
+          "type": "string"
+        },
+        "reason": {
+          "description": "One specific sentence on who receives it and why, naming the issuer, the towns or place, and the people it touches.",
+          "title": "Reason",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Always null; the service sets it.",
+          "title": "Note"
+        }
+      },
+      "required": [
+        "scope",
+        "planning_areas",
+        "place",
+        "basis",
+        "reason",
+        "note"
+      ],
+      "title": "Reach",
+      "type": "object"
+    },
+    "ResidentEntry": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "persona_uuid": {
+          "title": "Persona Uuid",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "age": {
+          "title": "Age",
+          "type": "integer"
+        },
+        "age_band": {
+          "title": "Age Band",
+          "type": "string"
+        },
+        "sex": {
+          "title": "Sex",
+          "type": "string"
+        },
+        "region": {
+          "title": "Region",
+          "type": "string"
+        },
+        "planning_area": {
+          "title": "Planning Area",
+          "type": "string"
+        },
+        "occupation": {
+          "title": "Occupation",
+          "type": "string"
+        },
+        "build": {
+          "$ref": "#/$defs/Build"
+        },
+        "clothing": {
+          "$ref": "#/$defs/Clothing"
+        },
+        "circumstances": {
+          "$ref": "#/$defs/Circumstances"
+        },
+        "temperament": {
+          "$ref": "#/$defs/Temperament"
+        },
+        "channel": {
+          "enum": [
+            "phone_message",
+            "chat_group",
+            "news_feed",
+            "printed_notice",
+            "stated"
+          ],
+          "title": "Channel",
+          "type": "string"
+        },
+        "channel_text": {
+          "description": "The sentence used on the card, for example 'a text message or app notification on the phone'.",
+          "title": "Channel Text",
+          "type": "string"
+        },
+        "stakes": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Answer to each of brief.stakes for this resident, by stake id; empty when the brief has none.",
+          "title": "Stakes",
+          "type": "object"
+        },
+        "card": {
+          "title": "Card",
+          "type": "string"
+        },
+        "status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "done",
+            "failed",
+            "skipped_cost_cap"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "stance": {
+          "anyOf": [
+            {
+              "enum": [
+                "support",
+                "neutral",
+                "oppose"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stance"
+        },
+        "reaction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reaction"
+        },
+        "main_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Main Reason"
+        },
+        "would_do": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Would Do"
+        },
+        "confused_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confused By"
+        },
+        "theme_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theme Id"
+        },
+        "previous_stance": {
+          "anyOf": [
+            {
+              "enum": [
+                "support",
+                "neutral",
+                "oppose"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stance in the previous run; null on a base run or when that resident did not react.",
+          "title": "Previous Stance"
+        },
+        "previous_theme_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Theme id in the previous run (previous run's analysis.themes); null on a base run.",
+          "title": "Previous Theme Id"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "latency_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency S"
+        },
+        "cached": {
+          "default": false,
+          "title": "Cached",
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "required": [
+        "id",
+        "persona_uuid",
+        "index",
+        "age",
+        "age_band",
+        "sex",
+        "region",
+        "planning_area",
+        "occupation",
+        "build",
+        "clothing",
+        "circumstances",
+        "temperament",
+        "channel",
+        "channel_text",
+        "stakes",
+        "card",
+        "status",
+        "stance",
+        "reaction",
+        "main_reason",
+        "would_do",
+        "confused_by",
+        "theme_id",
+        "previous_stance",
+        "previous_theme_id",
+        "cost_usd",
+        "latency_s",
+        "cached",
+        "error"
+      ],
+      "title": "ResidentEntry",
+      "type": "object"
+    },
+    "ResidentMove": {
+      "properties": {
+        "resident_id": {
+          "title": "Resident Id",
+          "type": "string"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "enum": [
+                "support",
+                "neutral",
+                "oppose"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Before"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "enum": [
+                "support",
+                "neutral",
+                "oppose"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After"
+        },
+        "direction": {
+          "enum": [
+            "toward_support",
+            "toward_oppose",
+            "unchanged",
+            "unpaired"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resident_id",
+        "before",
+        "after",
+        "direction"
+      ],
+      "title": "ResidentMove",
+      "type": "object"
+    },
+    "RunConfig": {
+      "properties": {
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "resident_model": {
+          "title": "Resident Model",
+          "type": "string"
+        },
+        "strong_model": {
+          "title": "Strong Model",
+          "type": "string"
+        },
+        "cost_cap_usd": {
+          "title": "Cost Cap Usd",
+          "type": "number"
+        },
+        "concurrency": {
+          "title": "Concurrency",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "resident_model",
+        "strong_model",
+        "cost_cap_usd",
+        "concurrency"
+      ],
+      "title": "RunConfig",
+      "type": "object"
+    },
+    "RunRequest": {
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "has_image": {
+          "default": false,
+          "title": "Has Image",
+          "type": "boolean"
+        },
+        "audience_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience Note"
+        },
+        "sender": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who issued the announcement, as given by the sender, or null.",
+          "title": "Sender"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the announcement appeared (outlet, date, link), as given by the sender, or null.",
+          "title": "Source"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "previous_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Run Id"
+        },
+        "areas": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Planning areas set by the sender, or null.",
+          "title": "Areas"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "national",
+                "areas",
+                "destination"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Reach scope forced by the sender, or null.",
+          "title": "Scope"
+        },
+        "stakes": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SenderStake"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stakes set by the sender, or null.",
+          "title": "Stakes"
+        }
+      },
+      "required": [
+        "text",
+        "has_image",
+        "audience_note",
+        "sender",
+        "source",
+        "n",
+        "seed",
+        "previous_run_id",
+        "areas",
+        "scope",
+        "stakes"
+      ],
+      "title": "RunRequest",
+      "type": "object"
+    },
+    "Scene": {
+      "properties": {
+        "place": {
+          "enum": [
+            "court",
+            "void_deck",
+            "station",
+            "airport",
+            "street",
+            "estate"
+          ],
+          "title": "Place",
+          "type": "string"
+        },
+        "time_of_day": {
+          "enum": [
+            "early_morning",
+            "day",
+            "evening",
+            "night"
+          ],
+          "title": "Time Of Day",
+          "type": "string"
+        },
+        "weather": {
+          "enum": [
+            "clear",
+            "overcast",
+            "rain"
+          ],
+          "title": "Weather",
+          "type": "string"
+        },
+        "vignette": {
+          "enum": [
+            "ball_game",
+            "none"
+          ],
+          "title": "Vignette",
+          "type": "string"
+        },
+        "stake_zones": {
+          "additionalProperties": {
+            "enum": [
+              "at_the_place",
+              "lives_beside",
+              "passing_through"
+            ],
+            "type": "string"
+          },
+          "description": "Exactly the ids of brief.stakes, each mapped to a zone.",
+          "title": "Stake Zones",
+          "type": "object"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "place",
+        "time_of_day",
+        "weather",
+        "vignette",
+        "stake_zones",
+        "basis"
+      ],
+      "title": "Scene",
+      "type": "object"
+    },
+    "SenderStake": {
+      "additionalProperties": false,
+      "description": "A stake supplied by the sender in the request.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement_true": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Statement True",
+          "type": "string"
+        },
+        "statement_false": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Statement False",
+          "type": "string"
+        },
+        "share": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Share",
+          "type": "number"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement_true",
+        "statement_false",
+        "share",
+        "note"
+      ],
+      "title": "SenderStake",
+      "type": "object"
+    },
+    "Share": {
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        }
+      },
+      "required": [
+        "count",
+        "share",
+        "ci_low",
+        "ci_high"
+      ],
+      "title": "Share",
+      "type": "object"
+    },
+    "StageInfo": {
+      "properties": {
+        "status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "running",
+            "done",
+            "skipped",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "seconds": {
+          "default": 0.0,
+          "title": "Seconds",
+          "type": "number"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "calls": {
+          "default": 0,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "cached_calls": {
+          "default": 0,
+          "title": "Cached Calls",
+          "type": "integer"
+        },
+        "prompt_tokens": {
+          "default": 0,
+          "title": "Prompt Tokens",
+          "type": "integer"
+        },
+        "completion_tokens": {
+          "default": 0,
+          "title": "Completion Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "status",
+        "started_at",
+        "seconds",
+        "model",
+        "calls",
+        "cached_calls",
+        "prompt_tokens",
+        "completion_tokens",
+        "cost_usd",
+        "note"
+      ],
+      "title": "StageInfo",
+      "type": "object"
+    },
+    "Stake": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Short lowercase slug with underscores, for example 'lives_beside_court'.",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement_true": {
+          "description": "One sentence about the person's own situation, written for a person for whom it is true.",
+          "title": "Statement True",
+          "type": "string"
+        },
+        "statement_false": {
+          "description": "One sentence for a person for whom it is not true.",
+          "title": "Statement False",
+          "type": "string"
+        },
+        "share": {
+          "description": "Share of the people reached for whom it is true, between 0 and 1.",
+          "title": "Share",
+          "type": "number"
+        },
+        "share_basis": {
+          "description": "'stated' only if the announcement or sender note gives the number; otherwise 'assumed'.",
+          "enum": [
+            "stated",
+            "sender",
+            "assumed"
+          ],
+          "title": "Share Basis",
+          "type": "string"
+        },
+        "note": {
+          "description": "One line on how the share was estimated; empty when stated.",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement_true",
+        "statement_false",
+        "share",
+        "share_basis",
+        "note"
+      ],
+      "title": "Stake",
+      "type": "object"
+    },
+    "StanceChange": {
+      "properties": {
+        "stance": {
+          "enum": [
+            "support",
+            "neutral",
+            "oppose"
+          ],
+          "title": "Stance",
+          "type": "string"
+        },
+        "before": {
+          "title": "Before",
+          "type": "number"
+        },
+        "after": {
+          "title": "After",
+          "type": "number"
+        },
+        "change_points": {
+          "title": "Change Points",
+          "type": "number"
+        },
+        "ci_low_points": {
+          "title": "Ci Low Points",
+          "type": "number"
+        },
+        "ci_high_points": {
+          "title": "Ci High Points",
+          "type": "number"
+        },
+        "exceeds_noise": {
+          "title": "Exceeds Noise",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stance",
+        "before",
+        "after",
+        "change_points",
+        "ci_low_points",
+        "ci_high_points",
+        "exceeds_noise"
+      ],
+      "title": "StanceChange",
+      "type": "object"
+    },
+    "StanceShares": {
+      "properties": {
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "support": {
+          "$ref": "#/$defs/Share"
+        },
+        "neutral": {
+          "$ref": "#/$defs/Share"
+        },
+        "oppose": {
+          "$ref": "#/$defs/Share"
+        },
+        "noise_band_points": {
+          "description": "Largest half-width of the 95% bootstrap interval across the three shares, in percentage points.",
+          "title": "Noise Band Points",
+          "type": "number"
+        }
+      },
+      "required": [
+        "n",
+        "support",
+        "neutral",
+        "oppose",
+        "noise_band_points"
+      ],
+      "title": "StanceShares",
+      "type": "object"
+    },
+    "Suggestion": {
+      "properties": {
+        "suggestion": {
+          "title": "Suggestion",
+          "type": "string"
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "theme_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theme Id"
+        }
+      },
+      "required": [
+        "suggestion",
+        "evidence",
+        "theme_id"
+      ],
+      "title": "Suggestion",
+      "type": "object"
+    },
+    "Temperament": {
+      "properties": {
+        "trust": {
+          "title": "Trust",
+          "type": "string"
+        },
+        "price_sensitivity": {
+          "title": "Price Sensitivity",
+          "type": "string"
+        },
+        "inconvenience_tolerance": {
+          "title": "Inconvenience Tolerance",
+          "type": "string"
+        },
+        "digital_comfort": {
+          "title": "Digital Comfort",
+          "type": "string"
+        },
+        "attention": {
+          "title": "Attention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trust",
+        "price_sensitivity",
+        "inconvenience_tolerance",
+        "digital_comfort",
+        "attention"
+      ],
+      "title": "Temperament",
+      "type": "object"
+    },
+    "Theme": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "stance_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Stance Counts",
+          "type": "object"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "quote_resident_id": {
+          "title": "Quote Resident Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Two to five word name of the reason, written by the model; null for 'Other reasons' and when naming failed.",
+          "title": "Name"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One sentence on what these residents say and why; null as for name.",
+          "title": "Summary"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "keywords",
+        "count",
+        "share",
+        "stance_counts",
+        "quote",
+        "quote_resident_id",
+        "name",
+        "summary"
+      ],
+      "title": "Theme",
+      "type": "object"
+    },
+    "Totals": {
+      "description": "The run's readout, set once when the run ends (zeros while it is in progress) and repeated in the `done` event.",
+      "properties": {
+        "seconds": {
+          "default": 0.0,
+          "description": "Wall time of the run in seconds, from the start of ingest to the end of the last stage.",
+          "title": "Seconds",
+          "type": "number"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "description": "Model spend of the run in US$, the sum of every stage's cost_usd; cached calls cost nothing.",
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "calls": {
+          "default": 0,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "prompt_tokens": {
+          "default": 0,
+          "title": "Prompt Tokens",
+          "type": "integer"
+        },
+        "completion_tokens": {
+          "default": 0,
+          "title": "Completion Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seconds",
+        "cost_usd",
+        "calls",
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "title": "Totals",
+      "type": "object"
+    },
+    "Transition": {
+      "properties": {
+        "before": {
+          "enum": [
+            "support",
+            "neutral",
+            "oppose"
+          ],
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "enum": [
+            "support",
+            "neutral",
+            "oppose"
+          ],
+          "title": "After",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "before",
+        "after",
+        "count"
+      ],
+      "title": "Transition",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": "2",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "kind": {
+      "default": "base",
+      "enum": [
+        "base",
+        "rerun"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "previous_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Run Id"
+    },
+    "status": {
+      "default": "queued",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "stopped_cost_cap",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "finished_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished At"
+    },
+    "request": {
+      "$ref": "#/$defs/RunRequest"
+    },
+    "config": {
+      "$ref": "#/$defs/RunConfig"
+    },
+    "stages": {
+      "additionalProperties": {
+        "$ref": "#/$defs/StageInfo"
+      },
+      "title": "Stages",
+      "type": "object"
+    },
+    "totals": {
+      "$ref": "#/$defs/Totals"
+    },
+    "brief": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Brief"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "scene": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Scene"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "residents": {
+      "items": {
+        "$ref": "#/$defs/ResidentEntry"
+      },
+      "title": "Residents",
+      "type": "array"
+    },
+    "analysis": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Analysis"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "findings": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Findings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "compare": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Compare"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "kind",
+    "previous_run_id",
+    "status",
+    "error",
+    "created_at",
+    "finished_at",
+    "request",
+    "config",
+    "stages",
+    "totals",
+    "brief",
+    "scene",
+    "residents",
+    "analysis",
+    "findings",
+    "compare"
+  ],
+  "title": "RunLog",
+  "type": "object"
+}

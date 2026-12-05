@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airport harness</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; }
+  #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  #c { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<script type="module">
+// Airport set harness (serve web/): ?n=0|40|150&t=<seek s>&cam=wide|notice|crowd&view=px,py,pz,lx,ly,lz,mm&zones=1
+// Residents come from app/samples/pickleball_base.json; zones=1 applies its stake zones. `view` replaces the
+// airport's wide camera presets (used for overview and close frames).
+import { createScene } from '../index.js';
+import { PLACES } from '../places.js';
+const Q = new URLSearchParams(location.search);
+const log = await (await fetch('../../app/samples/pickleball_base.json')).json();
+const n = +(Q.get('n') ?? 40);
+if (Q.get('view')) {
+  const v = Q.get('view').split(',').map(Number), c = { pos: v.slice(0, 3), look: v.slice(3, 6), mm: v[6] || 24 };
+  Object.assign(PLACES.airport.cameras, { wide: c, wideCourt: c, widePortrait: c });
+}
+const residents = log.residents.slice(0, n);
+const scene = await createScene(document.getElementById('c'), { place: 'airport', maxPeople: Math.max(1, n), quality: Q.get('quality') || 'auto', overlay: document.getElementById('stage') });
+window.__scene = scene;
+if (Q.get('zones') === '1') scene.setSetting(log.scene);
+const t = +(Q.get('t') ?? 24);
+const done = residents.filter(r => r.status === 'done');
+const ev = [{ t: 0, fn: () => scene.setCrowd(residents.map(r => ({ ...r, stance: null, reaction: null, confused_by: null, theme_id: null, status: 'pending' }))) }];
+done.forEach((r, i) => ev.push({ t: 1 + (i / Math.max(1, done.length)) * 20, fn: () => scene.setReaction(r) }));
+if (Q.get('themes') === '1' && log.analysis && log.analysis.themes) ev.push({ t: 22.5, fn: () => scene.setThemes(log.analysis.themes) });
+for (const e of ev) if (e.t <= t) { scene.advanceClock(e.t); e.fn(); }
+if (Q.get('cam')) { scene.advanceClock(Math.max(0, t - 3)); scene.setCamera(Q.get('cam')); }
+scene.setTime(t);
+window.__stats = scene.stats();
+window.__done = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "title": "Walk-in clinic ends",
+  "summary": "The neighbourhood clinic stops walk-in consultations from 1 March. Patients must book through the app.",
+  "message_text": "From 1 March the clinic will no longer accept walk-in patients. Please book an appointment through the CareNow app.",
+  "what_changes": "Walk-in consultations end; booking through the app is required.",
+  "for_whom": "All patients of the clinic",
+  "effective_from": "1 March",
+  "stated_reason": null,
+  "stated_help": null,
+  "delivery_channel": null,
+  "reach": {"scope": "national", "planning_areas": [], "place": null, "basis": "the announcement names no town", "note": null},
+  "stakes": [],
+  "facts": [
+    {"label": "Walk-ins end", "value": "from 1 March", "audience": "everyone", "amount": null, "unit": null, "per": null},
+    {"label": "Booking fee", "value": "$2 per booking", "audience": "everyone", "amount": 2.0, "unit": "dollars", "per": "use"},
+    {"label": "Phone booking", "value": "available for seniors", "audience": "seniors_60plus", "amount": null, "unit": null, "per": null}
+  ],
+  "ambiguities": ["It does not say what happens to urgent cases."]
+}

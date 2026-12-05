@@ -1,0 +1,10 @@
+/data/
+.env
+.env.*
+__pycache__/
+.venv/
+node_modules/
+shots/
+*.pyc
+push_frames/
+cache/

@@ -1,0 +1,11 @@
+{
+  "place": "court",
+  "time_of_day": "evening",
+  "weather": "clear",
+  "vignette": "ball_game",
+  "stake_zones": [
+    {"stake_id": "plays_game", "zone": "at_the_place"},
+    {"stake_id": "lives_beside", "zone": "lives_beside"}
+  ],
+  "basis": "The notice limits play at a court in the evening."
+}

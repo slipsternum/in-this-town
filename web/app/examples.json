@@ -1,0 +1,161 @@
+{
+  "note": "Example announcements offered on the first screen. The pickleball text is the Town Council's notice. The fare text condenses the Public Transport Council's release. The airline and fee texts are written from facts reported on 4 December and 27 November 2026 and are not the senders' own wording. Each image shows how the announcement appeared in public: a screenshot of a news report or the published notice, credited in image_source.",
+  "examples": [
+    {
+      "id": "pickleball",
+      "label": "Pickleball Hours",
+      "sender": "Sengkang Town Council",
+      "place": "court",
+      "text": "After reviewing your feedback from our pickleball survey, the Town Council has come up with a set of guidelines that take into account the different, and sometimes divisive, preferences and lifestyles of our residents. Through these new measures, we hope to support residents who enjoy an active lifestyle, while also respecting the needs of those who value a quieter environment for rest and recuperation. From 1 November, pickleball is allowed only at nine approved multipurpose courts, between 10am and 7.30pm. At all other courts, pickleball lines will be removed and signs put up.",
+      "image": "examples/pickleball.jpg",
+      "scope": "areas",
+      "areas": [
+        "Sengkang"
+      ],
+      "stakes": [
+        {
+          "id": "lives_beside_court",
+          "statement_true": "Their block is directly beside one of the affected courts; they hear play from their flat.",
+          "statement_false": "Their block is not near any of the courts.",
+          "share": 0.2
+        },
+        {
+          "id": "plays_pickleball",
+          "statement_true": "They play pickleball at the estate courts most weeks, usually in the evening after work.",
+          "statement_false": "They do not play pickleball.",
+          "share": 0.1
+        }
+      ],
+      "image_source": {
+        "outlet": "Mothership",
+        "url": "https://mothership.sg/2026/10/sengkang-tc-pickleball-ban",
+        "date": "2026-10-22",
+        "kind": "news_screenshot"
+      }
+    },
+    {
+      "id": "fares",
+      "label": "Fare Rise",
+      "sender": "Public Transport Council",
+      "place": "station",
+      "text": "PTC has decided to grant an overall fare increase of 7.0% for this year's Fare Review Exercise. This is less than half the maximum allowable fare adjustment quantum. From 26 December 2026, adult card fares rise by 12 cents for journeys up to 3.2 km and 13 cents for longer journeys. Card fares for students, seniors and persons with disabilities rise by 5 cents. Workfare Transport Concession Scheme card fares are unchanged. Adult cash fares rise by 20 cents. Monthly pass prices are unchanged. Public Transport Vouchers rise from $60 to $80 per eligible household. The increase reflects higher energy prices and fare adjustments deferred from earlier years; a further 7.7 percentage points is deferred to future exercises.",
+      "image": "examples/fares.jpg",
+      "scope": "national",
+      "areas": [],
+      "stakes": [
+        {
+          "id": "rides_bus_or_mrt_daily",
+          "statement_true": "They take the bus or MRT on most days, at least two journeys a day.",
+          "statement_false": "They seldom take the bus or MRT.",
+          "share": 0.6,
+          "note": "Assumed: a majority of residents commute by public transport."
+        },
+        {
+          "id": "household_budget_is_tight",
+          "statement_true": "Their household watches every dollar; a few dollars more a month matters.",
+          "statement_false": "A few dollars more a month makes no difference to their household.",
+          "share": 0.3,
+          "note": "Assumed."
+        }
+      ],
+      "image_source": {
+        "outlet": "CNA",
+        "url": "https://www.channelnewsasia.com/singapore/mrt-bus-fares-record-hike-public-transport-sbs-smrt-6417731",
+        "date": "2026-09-29",
+        "kind": "news_screenshot"
+      }
+    },
+    {
+      "id": "airline",
+      "label": "Airline Exit",
+      "sender": "Jetstar Airways",
+      "place": "airport",
+      "text": "Jetstar Airways will stop flying to and from Singapore in 2027, after 17 years. Our Singapore to Denpasar (Bali) services end on 1 June 2027 and our Melbourne to Singapore service ends on 1 August 2027. This follows the end of our Perth to Singapore service in October 2026. After 1 August 2027 Jetstar will no longer serve Singapore. Existing bookings are not affected. We are moving aircraft to leisure destinations with stronger demand. Qantas continues to fly between Melbourne and Singapore twice a day.",
+      "image": "examples/airline.jpg",
+      "scope": "national",
+      "areas": [],
+      "stakes": [
+        {
+          "id": "flies_budget_to_bali_or_australia",
+          "statement_true": "They fly budget to Bali, Melbourne or Perth at least once a year and book on price; with Jetstar gone there is one fewer budget airline to choose from on those routes.",
+          "statement_false": "They have not flown to Bali or Australia in recent years.",
+          "share": 0.2,
+          "note": "Assumed."
+        },
+        {
+          "id": "holds_jetstar_credit_or_plans",
+          "statement_true": "They hold Jetstar travel credit or a voucher, or had planned their next Bali or Melbourne trip on Jetstar.",
+          "statement_false": "They hold no Jetstar booking, credit or travel plans.",
+          "share": 0.08,
+          "note": "Assumed."
+        },
+        {
+          "id": "family_in_australia",
+          "statement_true": "They have family or close friends in Melbourne or Perth and visit them, or are visited, by budget flight.",
+          "statement_false": "They have no family or close friends in Australia.",
+          "share": 0.1,
+          "note": "Assumed."
+        },
+        {
+          "id": "works_in_aviation",
+          "statement_true": "They or someone in their household work at Changi Airport in ground handling or airline services.",
+          "statement_false": "No one in their household works in aviation.",
+          "share": 0.04,
+          "note": "Assumed."
+        }
+      ],
+      "image_source": {
+        "outlet": "Mothership",
+        "url": "https://mothership.sg/2026/12/jetstar-ceases-flights-singapore/",
+        "date": "2026-12-04",
+        "kind": "news_screenshot"
+      }
+    },
+    {
+      "id": "cremation",
+      "label": "Cremation Fees",
+      "sender": "National Environment Agency",
+      "place": "void_deck",
+      "text": "From 1 January 2027, fees for after-death services at government-managed facilities are adjusted. Cremation for Singapore citizens and permanent residents rises from $100 to $175, the first change since 1997; for others it rises from $100 to $350. Compulsory burial rises from $315 to $400 and non-compulsory burial from $940 to $1,200. A standard niche rises from $500 to $600 and a family niche from $900 to $1,080. Inland ash scattering falls from $320 to $200. The cost of providing these services has risen by about 20 to 65 per cent over more than 25 years; after the revision the Government still bears up to about 90 per cent of the cost of cremation and compulsory burial. Households on ComCare and ComLink+ receive full fee waivers for essential after-death services.",
+      "image": "examples/cremation.jpg",
+      "scope": "national",
+      "areas": [],
+      "stakes": [
+        {
+          "id": "expects_to_arrange_funeral",
+          "statement_true": "A parent or spouse is elderly or in poor health and they expect to arrange the funeral within a few years, paying the new cremation and niche fees.",
+          "statement_false": "They do not expect to arrange a funeral in the next few years.",
+          "share": 0.3,
+          "note": "Assumed."
+        },
+        {
+          "id": "arranged_funeral_recently",
+          "statement_true": "They arranged a parent's or relative's funeral in the past few years and paid the bill themselves.",
+          "statement_false": "They have never arranged a funeral.",
+          "share": 0.15,
+          "note": "Assumed."
+        },
+        {
+          "id": "low_income_no_waiver",
+          "statement_true": "Their household income is low but above the ComCare and ComLink+ limits, so they get no waiver and would pay the full new fees.",
+          "statement_false": "Their household income is well above assistance limits.",
+          "share": 0.15,
+          "note": "Assumed."
+        },
+        {
+          "id": "plans_ash_scattering",
+          "statement_true": "Their family plans inland ash scattering for a relative, which becomes $120 cheaper.",
+          "statement_false": "Their family has no plans for ash scattering.",
+          "share": 0.08,
+          "note": "Assumed."
+        }
+      ],
+      "image_source": {
+        "outlet": "Mothership",
+        "url": "https://mothership.sg/2026/11/spore-cremation-fees-to-rise-from-s100-to-s175-from-jan-1-2027-first-change-since-1997/",
+        "date": "2026-11-27",
+        "kind": "news_screenshot"
+      }
+    }
+  ]
+}
